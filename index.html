@@ -204,7 +204,7 @@
 <section class="slide" data-index="4">
   <div class="module-tag">Governance, Mechanics and Economics</div>
   <h2>How LLMs Work: Tokens, Parameters, and Model Sizes</h2>
-  <div class="subtitle">Frontier model version numbers change constantly, and models within the same tier are largely fungible for daily security work.</div>
+  <div class="subtitle">I don&rsquo;t voice opinions on which model is &ldquo;best&rdquo; &mdash; the best models change over time, and models within the same tier are largely fungible for daily security work.</div>
   <div class="grid-2">
     <div class="card"><h3>Small Local Models (350M to 8B)</h3><ul><li><strong>Cisco Foundation AI (<code>fdtn-ai</code> on Hugging Face):</strong><ul><li><strong>Antares:</strong> <code>antares-350m</code> (350M params, 32K context), <code>antares-1b</code> (1B params, 128K context), and 3B &mdash; built for fast local vulnerability localization.</li><li><strong>Foundation-Sec-8B:</strong> 8B-parameter Llama-3.1 variants (Base, <code>-Instruct</code>, <code>-Reasoning</code>) tuned for security workflows.</li></ul></li><li>Run on a laptop or internal server with zero API cost, but lack the reasoning to recognize that a SAST finding is already handled by a framework&rsquo;s default behavior &mdash; or to check whether that safe default is enabled or overridden.</li></ul></div>
     <div class="card"><h3>Frontier Reasoning Models</h3><ul><li>Version numbers shift every few months; treat frontier models as a fungible capability tier.</li><li>One provider may edge out another on a specific benchmark, but you can usually get any frontier model to perform the same code review or API scripting task.</li><li>Strong at recognizing web frameworks, knowing what the framework handles by default, and tracing config/security code to verify whether that default is still enabled.</li></ul></div>
@@ -215,7 +215,7 @@
   <h2>Token ROI and CapEx vs. OpEx</h2>
   <div class="subtitle">Tokens are subword chunks billed separately on input and output; internal cost claims often overlook hardware and staffing.</div>
   <div class="grid-2">
-    <div class="card"><h3>Input vs. Output Billing</h3><ul><li>You pay for input tokens (every CSV row, OpenAPI spec, and prompt you send) plus output tokens (what the model generates).</li><li>Pre filtering noisy exports locally before calling the API directly cuts your bill.</li></ul></div>
+    <div class="card"><h3>Input vs. Output Billing &amp; Script-First ROI</h3><ul><li>You pay for input tokens (every CSV row, OpenAPI spec, and prompt you send) plus output tokens (what the model generates).</li><li>I care about token budget and ROI: I spend more effort having an LLM generate old-school scripts to do the work rather than making the LLM do the heavy lifting every run.</li><li>Mostly I ask the LLM to generate code that yields reports humans look at to drive change &mdash; only occasionally asking it to spot specific trends in those reports.</li></ul></div>
     <div class="card"><h3>The 100x Local Model Anecdote</h3><ul><li>An internal benchmark suggested running a local model was 100x cheaper than the most expensive frontier model.</li><li>My skepticism is whether that math ignored sunk server CapEx because the org already owned the GPUs, or ignored ongoing engineering staff OpEx to maintain them.</li></ul></div>
   </div>
   <pre>import spacy
