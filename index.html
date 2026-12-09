@@ -213,10 +213,10 @@
 <section class="slide" data-index="5">
   <div class="module-tag">Governance, Mechanics and Economics</div>
   <h2>Token ROI and CapEx vs. OpEx</h2>
-  <div class="subtitle">Tokens are subword chunks billed separately on input and output; internal cost claims often overlook hardware and staffing.</div>
+  <div class="subtitle">Tokens are subword chunks billed separately on input and output; on-prem economics depend heavily on the infrastructure and expertise you already have.</div>
   <div class="grid-2">
     <div class="card"><h3>Input vs. Output Billing &amp; Script-First ROI</h3><ul><li>You pay for input tokens (every CSV row, OpenAPI spec, and prompt you send) plus output tokens (what the model generates).</li><li>I care about token budget and ROI: I spend more effort having an LLM generate old-school scripts to do the work rather than making the LLM do the heavy lifting every run.</li><li>Mostly I ask the LLM to generate code that yields reports humans look at to drive change &mdash; only occasionally asking it to spot specific trends in those reports.</li></ul></div>
-    <div class="card"><h3>The 100x Local Model Anecdote</h3><ul><li>An internal benchmark suggested running a local model was 100x cheaper than the most expensive frontier model.</li><li>My skepticism is whether that math ignored sunk server CapEx because the org already owned the GPUs, or ignored ongoing engineering staff OpEx to maintain them.</li><li>Compare live token costs vs. quality across providers at <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Artificial Analysis</a>.</li></ul></div>
+    <div class="card"><h3>The 100x Local Model Anecdote</h3><ul><li>An internal benchmark suggested running a local model was 100x cheaper than the most expensive frontier model.</li><li>Arguably an early adopter of on-prem high-performance computing for decades &mdash; no new data centers had to be built, with physical infrastructure and deep in-house expertise already in place.</li><li>Not every company has that foundation, so the incremental cost of hosting LLMs on-prem is negligible compared to building all of that from scratch.</li><li>Compare live token costs vs. quality across providers at <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Artificial Analysis</a>.</li></ul></div>
   </div>
   <pre>import spacy
 nlp = spacy.blank(&quot;en&quot;)
