@@ -161,7 +161,7 @@
 
 <main id="stage">
 <section class="slide active" data-index="0">
-  <div class="module-tag">Module 1: Setting the Stage (0:00 to 0:05)</div>
+  <div class="module-tag">Module 1: Setting the Stage</div>
   <h1>Using LLMs in BISO and Product Security Work</h1>
   <div class="subtitle">Start with the problem you need to solve, pull raw data from tool APIs or internal dashboard exports, and use Python and LLMs to turn that data into action.</div>
   <div class="grid-2">
@@ -170,7 +170,7 @@
   </div>
 </section>
 <section class="slide" data-index="1">
-  <div class="module-tag">Module 1: Setting the Stage (0:00 to 0:05)</div>
+  <div class="module-tag">Module 1: Setting the Stage</div>
   <h2>Housekeeping and Pacing</h2>
   <div class="subtitle">This 60 minute session starts with foundational concepts and intentionally ramps into APIs, code snippets, and execution harnesses.</div>
   <div class="grid-2">
@@ -179,7 +179,7 @@
   </div>
 </section>
 <section class="slide" data-index="2">
-  <div class="module-tag">Module 1: Setting the Stage (0:00 to 0:05)</div>
+  <div class="module-tag">Module 1: Setting the Stage</div>
   <h2>The Core Loop: Problem First, Tools Second</h2>
   <div class="subtitle">Every workflow in this deck follows the same four step sequence and requires three basic prerequisites.</div>
   <div class="grid-4">
@@ -193,7 +193,7 @@
   </div>
 </section>
 <section class="slide" data-index="3">
-  <div class="module-tag">Module 2: Governance, Mechanics and Economics (0:05 to 0:15)</div>
+  <div class="module-tag">Module 2: Governance, Mechanics and Economics</div>
   <h2>Data Classification and Hosting Boundaries</h2>
   <div class="subtitle">Know what data you are moving before wiring a scanner export or source repository to any model endpoint.</div>
   <div class="grid-2">
@@ -202,7 +202,7 @@
   </div>
 </section>
 <section class="slide" data-index="4">
-  <div class="module-tag">Module 2: Governance, Mechanics and Economics (0:05 to 0:15)</div>
+  <div class="module-tag">Module 2: Governance, Mechanics and Economics</div>
   <h2>How LLMs Work: Tokens, Parameters, and Model Sizes</h2>
   <div class="subtitle">Frontier model version numbers change constantly, and models within the same tier are largely fungible for daily security work.</div>
   <div class="grid-2">
@@ -211,7 +211,7 @@
   </div>
 </section>
 <section class="slide" data-index="5">
-  <div class="module-tag">Module 2: Governance, Mechanics and Economics (0:05 to 0:15)</div>
+  <div class="module-tag">Module 2: Governance, Mechanics and Economics</div>
   <h2>Token ROI and CapEx vs. OpEx</h2>
   <div class="subtitle">Tokens are subword chunks billed separately on input and output; internal cost claims often overlook hardware and staffing.</div>
   <div class="grid-2">
@@ -225,7 +225,7 @@ print([t.text for t in doc])
 # [&#x27;Unauthenticated&#x27;, &#x27;/actuator&#x27;, &#x27;/&#x27;, &#x27;heapdump&#x27;, &#x27;exposes&#x27;, &#x27;credentials&#x27;, &#x27;.&#x27;]</pre>
 </section>
 <section class="slide" data-index="6">
-  <div class="module-tag">Module 3: Prompting and Architecture Reviews (0:15 to 0:22)</div>
+  <div class="module-tag">Module 3: Prompting and Architecture Reviews</div>
   <h2>Prompt Engineering and Telemetry Sanitization</h2>
   <div class="subtitle">While system prompts set outer guardrails, the user prompt steers the model using Context, Perspective, and Output Shape.</div>
   <div class="grid-2">
@@ -239,7 +239,7 @@ print([t.text for t in doc])
 }</pre>
 </section>
 <section class="slide" data-index="7">
-  <div class="module-tag">Module 3: Prompting and Architecture Reviews (0:15 to 0:22)</div>
+  <div class="module-tag">Module 3: Prompting and Architecture Reviews</div>
   <h2>Applying the Prompt Framework: Comparing Architecture Designs</h2>
   <div class="subtitle">When a team proposes two architectures, use an LLM to turn your initial security instinct into a thorough comparative analysis.</div>
   <div class="grid-2">
@@ -249,7 +249,7 @@ print([t.text for t in doc])
   <table><thead><tr><th>Threat Dimension</th><th>Option A (Direct Client Token)</th><th>Option B (BFF Proxy Pattern)</th></tr></thead><tbody><tr><td>Token Exposure</td><td>High: Bearer token stored in browser storage</td><td>Low: HttpOnly SameSite cookie managed server side</td></tr><tr><td>Blast Radius</td><td>Compromised script accesses backend APIs directly</td><td>Scoped session limits downstream API access</td></tr></tbody></table>
 </section>
 <section class="slide" data-index="8">
-  <div class="module-tag">Module 4: Recon and Data Stitching (0:22 to 0:32)</div>
+  <div class="module-tag">Module 4: Recon and Data Stitching</div>
   <h2>Getting Ahead of Central Vulnerability Management</h2>
   <div class="subtitle">Map what languages, frameworks, and base images your teams actually run before central spreadsheets arrive.</div>
   <div class="grid-2">
@@ -261,7 +261,7 @@ gh api orgs/my-org/repos --paginate --jq &#x27;.[].name&#x27; | xargs -I {} gh a
 gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile</pre>
 </section>
 <section class="slide" data-index="9">
-  <div class="module-tag">Module 4: Recon and Data Stitching (0:22 to 0:32)</div>
+  <div class="module-tag">Module 4: Recon and Data Stitching</div>
   <h2>Mapping Asset IDs to Product Lines and Product Groups</h2>
   <div class="subtitle">Connecting raw scanner JSON to organizational ownership turns isolated findings into monthly risk conversations.</div>
   <div class="grid-2">
@@ -270,7 +270,7 @@ gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile</pre>
   </div>
 </section>
 <section class="slide" data-index="10">
-  <div class="module-tag">Module 4: Recon and Data Stitching (0:22 to 0:32)</div>
+  <div class="module-tag">Module 4: Recon and Data Stitching</div>
   <h2>Using API Specs and Postman Collections</h2>
   <div class="subtitle">Use existing API specs and doc examples to generate data pull scripts, and choose direct APIs over MCP when scale demands it.</div>
   <div class="grid-2">
@@ -279,7 +279,7 @@ gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile</pre>
   </div>
 </section>
 <section class="slide" data-index="11">
-  <div class="module-tag">Module 5: Signal to Noise and Triage (0:32 to 0:44)</div>
+  <div class="module-tag">Module 5: Signal to Noise and Triage</div>
   <h2>SAST Triage: Proving Code Is Actually Production</h2>
   <div class="subtitle">Before asking developers to fix a SAST finding, verify that the repository is live and deployed.</div>
   <div class="grid-2">
@@ -288,7 +288,7 @@ gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile</pre>
   </div>
 </section>
 <section class="slide" data-index="12">
-  <div class="module-tag">Module 5: Signal to Noise and Triage (0:32 to 0:44)</div>
+  <div class="module-tag">Module 5: Signal to Noise and Triage</div>
   <h2>Cheap Local NLP and NER Before Calling an LLM</h2>
   <div class="subtitle">Use deterministic Natural Language Processing locally to strip noise and spot patterns before spending a single LLM token.</div>
   <div class="grid-2">
@@ -297,7 +297,7 @@ gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile</pre>
   </div>
 </section>
 <section class="slide" data-index="13">
-  <div class="module-tag">Module 5: Signal to Noise and Triage (0:32 to 0:44)</div>
+  <div class="module-tag">Module 5: Signal to Noise and Triage</div>
   <h2>SAST Deep Dive: Eliminating False Positives in Code</h2>
   <div class="subtitle">Feed raw SAST export data into an LLM to generate targeted code review prompts that verify true exploitability.</div>
   <div class="grid-2">
@@ -310,7 +310,7 @@ SAST flagged MD5 usage. Trace the output variable &#x27;cacheKey&#x27;.
 Determine if &#x27;cacheKey&#x27; is used for authentication/integrity or solely as an in-memory map key.&quot;</pre>
 </section>
 <section class="slide" data-index="14">
-  <div class="module-tag">Module 5: Signal to Noise and Triage (0:32 to 0:44)</div>
+  <div class="module-tag">Module 5: Signal to Noise and Triage</div>
   <h2>SCA Triage: CVSS vs. EPSS API Enrichment</h2>
   <div class="subtitle"><strong>SCA (Software Composition Analysis)</strong> scans your open-source dependencies and third-party libraries for known vulnerabilities (CVEs). Base CVSS severity measures theoretical impact, while EPSS predicts real-world exploitation probability.</div>
   <div class="grid-2">
@@ -323,7 +323,7 @@ epss = requests.get(f&quot;https://api.first.org/data/v1/epss?cve={cve}&quot;).j
 print(f&quot;{cve} -&gt; EPSS: {float(epss[&#x27;epss&#x27;])*100:.2f}%, Percentile: {float(epss[&#x27;percentile&#x27;])*100:.1f}%&quot;)</pre>
 </section>
 <section class="slide" data-index="15">
-  <div class="module-tag">Module 5: Signal to Noise and Triage (0:32 to 0:44)</div>
+  <div class="module-tag">Module 5: Signal to Noise and Triage</div>
   <h2>Scanning Org Repos for Non Default Configurations</h2>
   <div class="subtitle">Prove whether your applications actually enable the vulnerable feature required by a high profile CVE.</div>
   <div class="grid-2">
@@ -335,7 +335,7 @@ gh search code --owner my-org &quot;mp4;&quot; --filename nginx.conf
 gh search code --owner my-org &quot;csrf().disable()&quot; --language java</pre>
 </section>
 <section class="slide" data-index="16">
-  <div class="module-tag">Module 6: Spring Actuator Recipes (0:44 to 0:51)</div>
+  <div class="module-tag">Module 6: Spring Actuator Recipes</div>
   <h2>BISO Recipes: Unauthenticated APIs and Actuator /health Leaks</h2>
   <div class="subtitle">A single property change in Spring Boot turns a safe UP/DOWN status check into an internal infrastructure disclosure.</div>
   <div class="grid-2">
@@ -350,7 +350,7 @@ management.endpoint.health.show-details=always
 {&quot;status&quot;:&quot;UP&quot;,&quot;components&quot;:{&quot;db&quot;:{&quot;details&quot;:{&quot;database&quot;:&quot;PostgreSQL 15.4&quot;,&quot;hello&quot;:1}},&quot;diskSpace&quot;:{&quot;details&quot;:{&quot;path&quot;:&quot;/var/app&quot;}}}}</pre>
 </section>
 <section class="slide" data-index="17">
-  <div class="module-tag">Module 6: Spring Actuator Recipes (0:44 to 0:51)</div>
+  <div class="module-tag">Module 6: Spring Actuator Recipes</div>
   <h2>Spring Boot Actuator Deep Dive: /heapdump and /env in Production</h2>
   <div class="subtitle">Diagnostic endpoints built for local troubleshooting become full credential compromises when exposed in production.</div>
   <div class="grid-2">
@@ -365,7 +365,7 @@ management:
         include: health,info,env,heapdump</pre>
 </section>
 <section class="slide" data-index="18">
-  <div class="module-tag">Module 7: The Frontier and Discussion (0:51 to 1:00)</div>
+  <div class="module-tag">Module 7: The Frontier and Discussion</div>
   <h2>Automated Penetration Testing: Harnesses in the Wild and in Code</h2>
   <div class="subtitle">Execution harnesses, sandbox verification, and guardrail tuning matter more than model mysticism.</div>
   <div class="grid-2">
@@ -374,7 +374,7 @@ management:
   </div>
 </section>
 <section class="slide" data-index="19">
-  <div class="module-tag">Module 7: The Frontier and Discussion (0:51 to 1:00)</div>
+  <div class="module-tag">Module 7: The Frontier and Discussion</div>
   <h2>Driving Remediation Through Visual Storytelling</h2>
   <div class="subtitle">Raw JSON and spreadsheets do not change engineering priorities; tailored product group visuals do.</div>
   <div class="grid-2">
@@ -383,7 +383,7 @@ management:
   </div>
 </section>
 <section class="slide" data-index="20">
-  <div class="module-tag">Module 7: The Frontier and Discussion (0:51 to 1:00)</div>
+  <div class="module-tag">Module 7: The Frontier and Discussion</div>
   <h2>Open Discussion and Q&amp;A</h2>
   <div class="subtitle">How are your teams using local or internal models in security engineering today?</div>
   <div class="grid-2">
