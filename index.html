@@ -258,7 +258,9 @@ print([t.text for t in doc])
   </div>
   <pre># Inventory repo languages and base images via GitHub CLI
 gh api orgs/my-org/repos --paginate --jq &#x27;.[].name&#x27; | xargs -I {} gh api repos/my-org/{}/languages
-gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile</pre>
+gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile
+
+# Prompt thought: Feed this gh output + asset inventory to an LLM; ask it to group repos by runtime/base image, flag EOL versions, and roll up counts by Product Group.</pre>
 </section>
 <section class="slide" data-index="9">
   <div class="module-tag">Module 4: Recon and Data Stitching</div>
@@ -276,6 +278,15 @@ gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile</pre>
   <div class="grid-2">
     <div class="card"><h3>Fast Script Generation</h3><ul><li>Most major security platforms publish OpenAPI specs, Postman collections, and docs with ready to run code examples.</li><li>Hand the spec or sample snippet to an LLM to generate a working Python pagination script in minutes.</li></ul></div>
     <div class="card"><h3>Direct APIs vs. MCP Servers</h3><ul><li>I often prefer calling REST APIs directly over using MCP servers when both are available, purely for speed and token cost.</li><li>It comes down to what you are doing, how often, and at what scale: repeatable bulk exports run faster and cheaper in deterministic Python than through conversational tool schemas.</li></ul></div>
+  </div>
+  <div class="card">
+    <h3>What Thoughts Go Into the Prompt</h3>
+    <ul>
+      <li><strong>Path to the spec:</strong> Point the LLM to the exact local file path or URL of the OpenAPI spec / Postman collection (e.g., <code>./specs/scanner-openapi.yaml</code>) and where the API token lives (env var).</li>
+      <li><strong>Data needed from the tool:</strong> Spell out the exact fields to pull (finding ID, severity, CVE/CWE, Asset ID, repo) plus pagination and rate-limit handling.</li>
+      <li><strong>Tie-in to product group leadership:</strong> Explain the join key (Asset ID &rarr; Product Line / Product Group / engineering leader) so raw findings roll up to accountable owners.</li>
+      <li><strong>Desired output shape:</strong> Define what the generated Python script should emit (e.g., normalized CSV/JSON grouped by Product Group, ready for monthly risk check-in visuals).</li>
+    </ul>
   </div>
 </section>
 <section class="slide" data-index="11">
@@ -332,7 +343,9 @@ print(f&quot;{cve} -&gt; EPSS: {float(epss[&#x27;epss&#x27;])*100:.2f}%, Percent
   </div>
   <pre># Scan all org repos for NGINX mp4 directive or Spring CSRF disable overrides
 gh search code --owner my-org &quot;mp4;&quot; --filename nginx.conf
-gh search code --owner my-org &quot;csrf().disable()&quot; --language java</pre>
+gh search code --owner my-org &quot;csrf().disable()&quot; --language java
+
+# Prompt thought: Pass matching snippets to an LLM to exclude comments and test fixtures, then map the remaining active repos to Product Group owners.</pre>
 </section>
 <section class="slide" data-index="16">
   <div class="module-tag">Module 6: Spring Actuator Recipes</div>
