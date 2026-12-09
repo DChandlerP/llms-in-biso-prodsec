@@ -312,7 +312,7 @@ Determine if &#x27;cacheKey&#x27; is used for authentication/integrity or solely
 <section class="slide" data-index="14">
   <div class="module-tag">Module 5: Signal to Noise and Triage (0:32 to 0:44)</div>
   <h2>SCA Triage: CVSS vs. EPSS API Enrichment</h2>
-  <div class="subtitle">Base CVSS severity measures theoretical impact, while EPSS predicts real world exploitation probability.</div>
+  <div class="subtitle"><strong>SCA (Software Composition Analysis)</strong> scans your open-source dependencies and third-party libraries for known vulnerabilities (CVEs). Base CVSS severity measures theoretical impact, while EPSS predicts real-world exploitation probability.</div>
   <div class="grid-2">
     <div class="card"><h3>Case Study: CVE-2022-41741 (NGINX)</h3><ul><li>CVSS Score: 7.8 (High) memory corruption in ngx_http_mp4_module.</li><li>EPSS Score: ~0.04% probability of exploitation in the next 30 days because exploitation requires a non default module processing untrusted MP4 uploads.</li></ul></div>
     <div class="card"><h3>Automated API Enrichment</h3><ul><li>Pull CVE IDs from your SCA tool API or CSV export.</li><li>Query NVD, FIRST.org EPSS, and CISA KEV APIs locally in Python to rank the tiny fraction of findings with active exploitation.</li></ul></div>
