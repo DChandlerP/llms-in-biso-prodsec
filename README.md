@@ -1,6 +1,6 @@
 # Using LLMs in BISO and Product Security Work
 
-A 22-slide interactive HTML presentation on applying Python, local NLP, and LLMs to BISO and Product Security workflows.
+A 23-slide interactive HTML presentation on applying Python, local NLP, and LLMs to BISO and Product Security workflows.
 
 ## Viewing the Slides
 

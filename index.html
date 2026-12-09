@@ -151,13 +151,13 @@
 <header>
   <div class="brand">Using LLMs in BISO and Product Security Work</div>
   <div class="controls">
-    <span id="counter" style="color: var(--muted); margin-right: 6px;">1 / 22</span>
+    <span id="counter" style="color: var(--muted); margin-right: 6px;">1 / 23</span>
     <button onclick="toggleGrid()">All Slides (G)</button>
     <button onclick="prevSlide()">Prev</button>
     <button class="primary" onclick="nextSlide()">Next</button>
   </div>
 </header>
-<div class="progress-bar"><div id="progress" class="progress-fill" style="width: 4.55%;"></div></div>
+<div class="progress-bar"><div id="progress" class="progress-fill" style="width: 4.35%;"></div></div>
 
 <main id="stage">
 <section class="slide active" data-index="0">
@@ -309,18 +309,42 @@ gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile
 </section>
 <section class="slide" data-index="13">
   <div class="module-tag">Module 5: Signal to Noise and Triage</div>
-  <h2>SAST Deep Dive: Eliminating False Positives in Code</h2>
-  <div class="subtitle">Feed raw SAST export data into an LLM to generate targeted code review prompts that verify true exploitability.</div>
+  <h2>SAST Deep Dive: Master Prompt + Policy Subprompts</h2>
+  <div class="subtitle">Grab all SAST policies upfront, use a master triage prompt for shared context and JSON output, and route each finding to a policy-specific subprompt.</div>
   <div class="grid-2">
-    <div class="card"><h3>Simple Context Checks</h3><ul><li>Insecure Hashes (MD5/SHA1): Matters for passwords or signatures, but developers frequently use MD5 for non security cache keys or checksums.</li><li>Insecure Pseudorandom (Math.random / Random): Critical for session tokens, harmless when picking UI colors or jitter intervals.</li></ul></div>
-    <div class="card"><h3>Complex Dataflow Checks</h3><ul><li>Missing Sanitization: Static scanners often miss custom validation helpers executed a few lines upstream.</li><li>Unreachable Methods: Automated prompts can trace callers across the repo to confirm whether external user input can ever reach the flagged method.</li></ul></div>
+    <div class="card"><h3>The Two-Layer Architecture</h3><ul><li><strong>Policy Mapping:</strong> Pull every rule/policy ID from your SAST tool upfront and map each policy to tailored inspection instructions.</li><li><strong>Master Prompt:</strong> Defines the AppSec reviewer persona, repo context, reachability checks, and strict JSON output schema.</li><li><strong>Policy Subprompts:</strong> Inject rule-specific logic (e.g., Pseudorandom vs. Weak Hashing vs. SQLi) so the LLM checks the exact right sink.</li></ul></div>
+    <div class="card"><h3>What Subprompts Check</h3><ul><li><strong>Simple Context:</strong> Weak hashes (MD5/SHA-1) for cache keys vs. passwords; <code>Math.random()</code> for jitter vs. session tokens.</li><li><strong>Complex Dataflow:</strong> Custom validation helpers a few lines upstream or unreachable internal methods never hit by external input.</li></ul></div>
   </div>
-  <pre># Prompt generated from SAST CSV finding:
-&quot;Inspect File: OrderCache.java around Line 44.
-SAST flagged MD5 usage. Trace the output variable &#x27;cacheKey&#x27;.
-Determine if &#x27;cacheKey&#x27; is used for authentication/integrity or solely as an in-memory map key.&quot;</pre>
+  <pre># Master Triage Prompt (shared across all policies)
+Role: AppSec engineer triaging SAST finding {{policy_id}} in {{file_path}}:{{line}}.
+Context: Code snippet + callers.
+Policy Instructions: {{subprompt_for_policy(policy_id)}}
+Output JSON only: {&quot;is_false_positive&quot;: bool, &quot;sink_purpose&quot;: &quot;...&quot;, &quot;evidence&quot;: &quot;...&quot;}</pre>
 </section>
 <section class="slide" data-index="14">
+  <div class="module-tag">Module 5: Signal to Noise and Triage</div>
+  <h2>SAST Policy Subprompts: Pseudorandom &amp; Hashing Examples</h2>
+  <div class="subtitle">Policy-specific subprompts tell the LLM exactly what distinguishes a real vulnerability from benign engineering code.</div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Subprompt: Insecure Pseudorandom</h3>
+      <pre>Policy: CWE-338 (Math.random / java.util.Random)
+Task: Trace the generated random value from {{line}} to every downstream sink.
+- Flag as TRUE POSITIVE if used for: session IDs, auth/CSRF tokens, password resets, OTPs, API keys, or crypto salts.
+- Flag as FALSE POSITIVE if used for: retry backoff/jitter, UI/display order, sampling, or non-security test data.
+Cite the exact variable and sink in evidence.</pre>
+    </div>
+    <div class="card">
+      <h3>Subprompt: Weak Hashing (MD5 / SHA-1)</h3>
+      <pre>Policy: CWE-328 (Weak Hash Algorithm)
+Task: Trace the digest output from {{line}} to where it is consumed.
+- Flag as TRUE POSITIVE if used for: password hashing, digital signatures, auth tokens, HMACs, or tamper-proof integrity checks.
+- Flag as FALSE POSITIVE if used solely for: checking whether a file changed for caching/ETags, cache keys, or non-security deduplication.
+Explain what the hash protects.</pre>
+    </div>
+  </div>
+</section>
+<section class="slide" data-index="15">
   <div class="module-tag">Module 5: Signal to Noise and Triage</div>
   <h2>SCA Triage: CVSS vs. EPSS API Enrichment</h2>
   <div class="subtitle"><strong>SCA (Software Composition Analysis)</strong> scans your open-source dependencies and third-party libraries for known vulnerabilities (CVEs). Base CVSS severity measures theoretical impact, while EPSS predicts real-world exploitation probability.</div>
@@ -333,7 +357,7 @@ cve = &quot;CVE-2022-41741&quot;
 epss = requests.get(f&quot;https://api.first.org/data/v1/epss?cve={cve}&quot;).json()[&quot;data&quot;][0]
 print(f&quot;{cve} -&gt; EPSS: {float(epss[&#x27;epss&#x27;])*100:.2f}%, Percentile: {float(epss[&#x27;percentile&#x27;])*100:.1f}%&quot;)</pre>
 </section>
-<section class="slide" data-index="15">
+<section class="slide" data-index="16">
   <div class="module-tag">Module 5: Signal to Noise and Triage</div>
   <h2>Scanning Org Repos for Non Default Configurations</h2>
   <div class="subtitle">Prove whether your applications actually enable the vulnerable feature required by a high profile CVE.</div>
@@ -354,7 +378,7 @@ gh search code --owner my-org &quot;csrf().disable()&quot; --language java</pre>
     </ul>
   </div>
 </section>
-<section class="slide" data-index="16">
+<section class="slide" data-index="17">
   <div class="module-tag">Module 6: Spring Actuator Recipes</div>
   <h2>BISO Recipes: Unauthenticated APIs and Actuator /health Leaks</h2>
   <div class="subtitle">A single property change in Spring Boot turns a safe UP/DOWN status check into an internal infrastructure disclosure.</div>
@@ -369,7 +393,7 @@ management.endpoint.health.show-details=always
 {&quot;status&quot;:&quot;UP&quot;}
 {&quot;status&quot;:&quot;UP&quot;,&quot;components&quot;:{&quot;db&quot;:{&quot;details&quot;:{&quot;database&quot;:&quot;PostgreSQL 15.4&quot;,&quot;hello&quot;:1}},&quot;diskSpace&quot;:{&quot;details&quot;:{&quot;path&quot;:&quot;/var/app&quot;}}}}</pre>
 </section>
-<section class="slide" data-index="17">
+<section class="slide" data-index="18">
   <div class="module-tag">Module 6: Spring Actuator Recipes</div>
   <h2>Spring Boot Actuator Deep Dive: /heapdump and /env in Production</h2>
   <div class="subtitle">Diagnostic endpoints built for local troubleshooting become full credential compromises when exposed in production.</div>
@@ -384,7 +408,7 @@ management:
       exposure:
         include: health,info,env,heapdump</pre>
 </section>
-<section class="slide" data-index="18">
+<section class="slide" data-index="19">
   <div class="module-tag">Module 6: Spring Actuator Recipes</div>
   <h2>Prompting for Actuator Exposure: Best Practices in Action</h2>
   <div class="subtitle">Apply Context, Perspective, negative constraints, and strict Output Shape so the LLM checks both config files and Spring Security rules without false positives.</div>
@@ -400,7 +424,7 @@ Task:
 3. Ignore application-local.*, application-dev.*, test fixtures, and commented lines.
 Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [], &quot;auth_bypass&quot;: bool, &quot;evidence&quot;: &quot;file:line&quot;, &quot;fix&quot;: &quot;...&quot;}</pre>
 </section>
-<section class="slide" data-index="19">
+<section class="slide" data-index="20">
   <div class="module-tag">Module 7: The Frontier and Discussion</div>
   <h2>Automated Penetration Testing: Harnesses in the Wild and in Code</h2>
   <div class="subtitle">Execution harnesses, sandbox verification, and guardrail tuning matter more than model mysticism.</div>
@@ -409,7 +433,7 @@ Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [],
     <div class="card"><h3>Shannon (White Box Source Access)</h3><ul><li>Assumes access to the application codebase to read routes, form exploit hypotheses, and verify findings in a sandbox.</li><li>Shows why defensive teams with source access hold an asymmetric advantage when they pair code context with execution harnesses.</li></ul></div>
   </div>
 </section>
-<section class="slide" data-index="20">
+<section class="slide" data-index="21">
   <div class="module-tag">Module 7: The Frontier and Discussion</div>
   <h2>Driving Remediation Through Visual Storytelling</h2>
   <div class="subtitle">Raw JSON and spreadsheets do not change engineering priorities; tailored product group visuals do.</div>
@@ -418,7 +442,7 @@ Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [],
     <div class="card"><h3>Closing the Loop</h3><ul><li>Bring those visuals to monthly risk check ins, track burn down over time, and automate repeat checks so teams see measurable progress.</li></ul></div>
   </div>
 </section>
-<section class="slide" data-index="21">
+<section class="slide" data-index="22">
   <div class="module-tag">Module 7: The Frontier and Discussion</div>
   <h2>Open Discussion and Q&amp;A</h2>
   <div class="subtitle">How are your teams using local or internal models in security engineering today?</div>
@@ -431,7 +455,7 @@ Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [],
 
 <div id="grid-modal">
   <div class="modal-header">
-    <h2>All 22 Slides</h2>
+    <h2>All 23 Slides</h2>
     <button onclick="toggleGrid()">Close (Esc)</button>
   </div>
   <div id="thumb-grid" class="thumb-grid">
@@ -448,15 +472,16 @@ Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [],
 <div class="thumb" data-thumb="10" onclick="goToSlide(10)"><div class="thumb-num">Slide 11</div><div class="thumb-title">Using API Specs and Postman Collections</div></div>
 <div class="thumb" data-thumb="11" onclick="goToSlide(11)"><div class="thumb-num">Slide 12</div><div class="thumb-title">SAST Triage: Proving Code Is Actually Production</div></div>
 <div class="thumb" data-thumb="12" onclick="goToSlide(12)"><div class="thumb-num">Slide 13</div><div class="thumb-title">Cheap Local NLP and NER Before Calling an LLM</div></div>
-<div class="thumb" data-thumb="13" onclick="goToSlide(13)"><div class="thumb-num">Slide 14</div><div class="thumb-title">SAST Deep Dive: Eliminating False Positives in Code</div></div>
-<div class="thumb" data-thumb="14" onclick="goToSlide(14)"><div class="thumb-num">Slide 15</div><div class="thumb-title">SCA Triage: CVSS vs. EPSS API Enrichment</div></div>
-<div class="thumb" data-thumb="15" onclick="goToSlide(15)"><div class="thumb-num">Slide 16</div><div class="thumb-title">Scanning Org Repos for Non Default Configurations</div></div>
-<div class="thumb" data-thumb="16" onclick="goToSlide(16)"><div class="thumb-num">Slide 17</div><div class="thumb-title">BISO Recipes: Unauthenticated APIs and Actuator /health Leaks</div></div>
-<div class="thumb" data-thumb="17" onclick="goToSlide(17)"><div class="thumb-num">Slide 18</div><div class="thumb-title">Spring Boot Actuator Deep Dive: /heapdump and /env in Production</div></div>
-<div class="thumb" data-thumb="18" onclick="goToSlide(18)"><div class="thumb-num">Slide 19</div><div class="thumb-title">Prompting for Actuator Exposure: Best Practices in Action</div></div>
-<div class="thumb" data-thumb="19" onclick="goToSlide(19)"><div class="thumb-num">Slide 20</div><div class="thumb-title">Automated Penetration Testing: Harnesses in the Wild and in Code</div></div>
-<div class="thumb" data-thumb="20" onclick="goToSlide(20)"><div class="thumb-num">Slide 21</div><div class="thumb-title">Driving Remediation Through Visual Storytelling</div></div>
-<div class="thumb" data-thumb="21" onclick="goToSlide(21)"><div class="thumb-num">Slide 22</div><div class="thumb-title">Open Discussion and Q&amp;A</div></div>
+<div class="thumb" data-thumb="13" onclick="goToSlide(13)"><div class="thumb-num">Slide 14</div><div class="thumb-title">SAST Deep Dive: Master Prompt + Policy Subprompts</div></div>
+<div class="thumb" data-thumb="14" onclick="goToSlide(14)"><div class="thumb-num">Slide 15</div><div class="thumb-title">SAST Policy Subprompts: Pseudorandom &amp; Hashing Examples</div></div>
+<div class="thumb" data-thumb="15" onclick="goToSlide(15)"><div class="thumb-num">Slide 16</div><div class="thumb-title">SCA Triage: CVSS vs. EPSS API Enrichment</div></div>
+<div class="thumb" data-thumb="16" onclick="goToSlide(16)"><div class="thumb-num">Slide 17</div><div class="thumb-title">Scanning Org Repos for Non Default Configurations</div></div>
+<div class="thumb" data-thumb="17" onclick="goToSlide(17)"><div class="thumb-num">Slide 18</div><div class="thumb-title">BISO Recipes: Unauthenticated APIs and Actuator /health Leaks</div></div>
+<div class="thumb" data-thumb="18" onclick="goToSlide(18)"><div class="thumb-num">Slide 19</div><div class="thumb-title">Spring Boot Actuator Deep Dive: /heapdump and /env in Production</div></div>
+<div class="thumb" data-thumb="19" onclick="goToSlide(19)"><div class="thumb-num">Slide 20</div><div class="thumb-title">Prompting for Actuator Exposure: Best Practices in Action</div></div>
+<div class="thumb" data-thumb="20" onclick="goToSlide(20)"><div class="thumb-num">Slide 21</div><div class="thumb-title">Automated Penetration Testing: Harnesses in the Wild and in Code</div></div>
+<div class="thumb" data-thumb="21" onclick="goToSlide(21)"><div class="thumb-num">Slide 22</div><div class="thumb-title">Driving Remediation Through Visual Storytelling</div></div>
+<div class="thumb" data-thumb="22" onclick="goToSlide(22)"><div class="thumb-num">Slide 23</div><div class="thumb-title">Open Discussion and Q&amp;A</div></div>
   </div>
 </div>
 
