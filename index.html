@@ -262,6 +262,7 @@ gh api orgs/my-org/repos --paginate --jq &#x27;.[].name&#x27; | xargs -I {} gh a
 gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile
 
 # Prompt thought: Feed this gh output + asset inventory to an LLM; ask it to group repos by runtime/base image, flag EOL versions, and roll up counts by Product Group.</pre>
+  <div class="card"><h3>Minutes, Not Days (The PHP4Shell Example)</h3><p>I heard at a meetup about a team spending 5 days hunting down where PHP was running during PHP4Shell. Because of our scope and tech stack, a quick <code>gh</code> codebase search &mdash; plus a check in our container scanning tools to be extra thorough &mdash; takes minutes, not hours or days. I realize not everyone has that luxury.</p></div>
 </section>
 <section class="slide" data-index="9">
   <div class="module-tag">Module 4: Recon and Data Stitching</div>
@@ -271,6 +272,7 @@ gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile
     <div class="card"><h3>The Join Key</h3><ul><li>Asset Management IDs link disconnected JSON exports across SAST, SCA, cloud scanners, and Git repositories.</li><li>Where tags are missing, an LLM can infer likely owners from CODEOWNERS files, READMEs, and recent committers.</li></ul></div>
     <div class="card"><h3>Driving Monthly Check Ins</h3><ul><li>I map those Asset IDs directly to the Product Lines and Product Groups that own them.</li><li>We build custom comparative graphics showing how one group trends against another, and use those visuals during monthly cybersecurity risk check ins to generate discussion and drive action.</li></ul></div>
   </div>
+  <div class="card"><h3>A Caveat on Portfolio Risk</h3><p>Not all applications in my portfolio carry the same risk. A large share of the apps I work with simply tell customers about our services, products, pricing, and where to find our partners &mdash; essentially advertising. Some of our work is more sensitive (I&rsquo;ll leave it at that), and all of this is very different from sectors like defense where a security breach could potentially cost lives.</p></div>
 </section>
 <section class="slide" data-index="10">
   <div class="module-tag">Module 4: Recon and Data Stitching</div>
