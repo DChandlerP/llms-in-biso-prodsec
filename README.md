@@ -7,5 +7,4 @@ A 21-slide interactive HTML presentation on applying Python, local NLP, and LLMs
 Open `index.html` in any browser:
 
 - **Next / Previous slide**: `Right` / `Left` arrow keys (or `Space` for next)
-- **Speaker notes**: `S`
 - **All slides grid**: `G` (`Esc` to close)
