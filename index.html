@@ -151,13 +151,13 @@
 <header>
   <div class="brand">Using LLMs in BISO and Product Security Work</div>
   <div class="controls">
-    <span id="counter" style="color: var(--muted); margin-right: 6px;">1 / 21</span>
+    <span id="counter" style="color: var(--muted); margin-right: 6px;">1 / 22</span>
     <button onclick="toggleGrid()">All Slides (G)</button>
     <button onclick="prevSlide()">Prev</button>
     <button class="primary" onclick="nextSlide()">Next</button>
   </div>
 </header>
-<div class="progress-bar"><div id="progress" class="progress-fill" style="width: 4.76%;"></div></div>
+<div class="progress-bar"><div id="progress" class="progress-fill" style="width: 4.55%;"></div></div>
 
 <main id="stage">
 <section class="slide active" data-index="0">
@@ -385,6 +385,22 @@ management:
         include: health,info,env,heapdump</pre>
 </section>
 <section class="slide" data-index="18">
+  <div class="module-tag">Module 6: Spring Actuator Recipes</div>
+  <h2>Prompting for Actuator Exposure: Best Practices in Action</h2>
+  <div class="subtitle">Apply Context, Perspective, negative constraints, and strict Output Shape so the LLM checks both config files and Spring Security rules without false positives.</div>
+  <div class="grid-2">
+    <div class="card"><h3>Why Prompt Structure Matters Here</h3><ul><li><strong>Cross-file reasoning:</strong> Exposure in <code>application.yml</code> is only dangerous if <code>SecurityFilterChain</code> permits unauthenticated access (<code>permitAll()</code>) or lacks a separate management port.</li><li><strong>Negative constraints:</strong> Tell the model to ignore <code>application-local.yml</code>, <code>application-dev.yml</code>, and commented lines so you do not chase dev-only settings.</li></ul></div>
+    <div class="card"><h3>Best Practices Applied</h3><ul><li><strong>Perspective + Scope:</strong> Assign a Product Security reviewer lens evaluating production reachability.</li><li><strong>Schema-locked Output:</strong> Require strict JSON with file/line evidence and exact remediation so Python can group findings by Product Group.</li></ul></div>
+  </div>
+  <pre>Role: You are a Product Security engineer auditing a Spring Boot service for production Actuator exposure.
+Context: Below are application*.yml/properties files and Spring Security config classes for repo [X].
+Task:
+1. Check management.endpoints.web.exposure.include for *, env, heapdump, mappings, or beans, and check health.show-details=always.
+2. Cross-reference SecurityFilterChain / WebSecurityConfigurerAdapter to see if /actuator/** is permitAll() or behind auth/management port.
+3. Ignore application-local.*, application-dev.*, test fixtures, and commented lines.
+Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [], &quot;auth_bypass&quot;: bool, &quot;evidence&quot;: &quot;file:line&quot;, &quot;fix&quot;: &quot;...&quot;}</pre>
+</section>
+<section class="slide" data-index="19">
   <div class="module-tag">Module 7: The Frontier and Discussion</div>
   <h2>Automated Penetration Testing: Harnesses in the Wild and in Code</h2>
   <div class="subtitle">Execution harnesses, sandbox verification, and guardrail tuning matter more than model mysticism.</div>
@@ -393,7 +409,7 @@ management:
     <div class="card"><h3>Shannon (White Box Source Access)</h3><ul><li>Assumes access to the application codebase to read routes, form exploit hypotheses, and verify findings in a sandbox.</li><li>Shows why defensive teams with source access hold an asymmetric advantage when they pair code context with execution harnesses.</li></ul></div>
   </div>
 </section>
-<section class="slide" data-index="19">
+<section class="slide" data-index="20">
   <div class="module-tag">Module 7: The Frontier and Discussion</div>
   <h2>Driving Remediation Through Visual Storytelling</h2>
   <div class="subtitle">Raw JSON and spreadsheets do not change engineering priorities; tailored product group visuals do.</div>
@@ -402,7 +418,7 @@ management:
     <div class="card"><h3>Closing the Loop</h3><ul><li>Bring those visuals to monthly risk check ins, track burn down over time, and automate repeat checks so teams see measurable progress.</li></ul></div>
   </div>
 </section>
-<section class="slide" data-index="20">
+<section class="slide" data-index="21">
   <div class="module-tag">Module 7: The Frontier and Discussion</div>
   <h2>Open Discussion and Q&amp;A</h2>
   <div class="subtitle">How are your teams using local or internal models in security engineering today?</div>
@@ -415,7 +431,7 @@ management:
 
 <div id="grid-modal">
   <div class="modal-header">
-    <h2>All 21 Slides</h2>
+    <h2>All 22 Slides</h2>
     <button onclick="toggleGrid()">Close (Esc)</button>
   </div>
   <div id="thumb-grid" class="thumb-grid">
@@ -437,9 +453,10 @@ management:
 <div class="thumb" data-thumb="15" onclick="goToSlide(15)"><div class="thumb-num">Slide 16</div><div class="thumb-title">Scanning Org Repos for Non Default Configurations</div></div>
 <div class="thumb" data-thumb="16" onclick="goToSlide(16)"><div class="thumb-num">Slide 17</div><div class="thumb-title">BISO Recipes: Unauthenticated APIs and Actuator /health Leaks</div></div>
 <div class="thumb" data-thumb="17" onclick="goToSlide(17)"><div class="thumb-num">Slide 18</div><div class="thumb-title">Spring Boot Actuator Deep Dive: /heapdump and /env in Production</div></div>
-<div class="thumb" data-thumb="18" onclick="goToSlide(18)"><div class="thumb-num">Slide 19</div><div class="thumb-title">Automated Penetration Testing: Harnesses in the Wild and in Code</div></div>
-<div class="thumb" data-thumb="19" onclick="goToSlide(19)"><div class="thumb-num">Slide 20</div><div class="thumb-title">Driving Remediation Through Visual Storytelling</div></div>
-<div class="thumb" data-thumb="20" onclick="goToSlide(20)"><div class="thumb-num">Slide 21</div><div class="thumb-title">Open Discussion and Q&amp;A</div></div>
+<div class="thumb" data-thumb="18" onclick="goToSlide(18)"><div class="thumb-num">Slide 19</div><div class="thumb-title">Prompting for Actuator Exposure: Best Practices in Action</div></div>
+<div class="thumb" data-thumb="19" onclick="goToSlide(19)"><div class="thumb-num">Slide 20</div><div class="thumb-title">Automated Penetration Testing: Harnesses in the Wild and in Code</div></div>
+<div class="thumb" data-thumb="20" onclick="goToSlide(20)"><div class="thumb-num">Slide 21</div><div class="thumb-title">Driving Remediation Through Visual Storytelling</div></div>
+<div class="thumb" data-thumb="21" onclick="goToSlide(21)"><div class="thumb-num">Slide 22</div><div class="thumb-title">Open Discussion and Q&amp;A</div></div>
   </div>
 </div>
 
