@@ -218,11 +218,11 @@
     <div class="card"><h3>Input vs. Output Billing &amp; Script-First ROI</h3><ul><li>You pay for input tokens (every CSV row, OpenAPI spec, and prompt you send) plus output tokens (what the model generates).</li><li>I care about token budget and ROI: I spend more effort having an LLM generate old-school scripts to do the work rather than making the LLM do the heavy lifting every run.</li><li>Mostly I ask the LLM to generate code that yields reports humans look at to drive change &mdash; only occasionally asking it to spot specific trends in those reports.</li></ul></div>
     <div class="card"><h3>The 100x Local Model Anecdote</h3><ul><li>An internal benchmark suggested running a local model was 100x cheaper than the most expensive frontier model.</li><li>Arguably an early adopter of on-prem high-performance computing for decades &mdash; no new data centers had to be built, with physical infrastructure and deep in-house expertise already in place.</li><li>Not every company has that foundation, so the incremental cost of hosting LLMs on-prem is negligible compared to building all of that from scratch.</li><li>Compare live token costs vs. quality across providers at <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Artificial Analysis</a>.</li></ul></div>
   </div>
-  <pre>import spacy
-nlp = spacy.blank(&quot;en&quot;)
-doc = nlp(&quot;Unauthenticated /actuator/heapdump exposes credentials.&quot;)
-print([t.text for t in doc])
-# [&#x27;Unauthenticated&#x27;, &#x27;/actuator&#x27;, &#x27;/&#x27;, &#x27;heapdump&#x27;, &#x27;exposes&#x27;, &#x27;credentials&#x27;, &#x27;.&#x27;]</pre>
+  <pre># Polite / Wordy (~28 input tokens — filler costs money at scale)
+&quot;Hi! Could you please help me check this SAST finding, trace the callers, and let me know if it&rsquo;s a false positive? Thank you so much!!&quot;
+
+# Direct / &quot;Caveman&quot; (~12 input tokens — same task, less than half the tokens)
+&quot;Triage SAST finding. Trace callers. Return JSON: {is_false_positive, reason}.&quot;</pre>
 </section>
 <section class="slide" data-index="6">
   <div class="module-tag">Prompting and Architecture Reviews</div>
