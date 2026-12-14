@@ -358,6 +358,7 @@ Explain what the hash protects.</pre>
 cve = &quot;CVE-2022-41741&quot;
 epss = requests.get(f&quot;https://api.first.org/data/v1/epss?cve={cve}&quot;).json()[&quot;data&quot;][0]
 print(f&quot;{cve} -&gt; EPSS: {float(epss[&#x27;epss&#x27;])*100:.2f}%, Percentile: {float(epss[&#x27;percentile&#x27;])*100:.1f}%&quot;)</pre>
+  <div class="card"><h3>Commercial Threat Intel APIs &amp; CLIs</h3><ul><li>Paid threat-intel feeds add context free feeds lack: active in-the-wild exploitation flags, linked threat actors and malware families, TTPs, workarounds, and a direct link to the full write-up in the platform&rsquo;s UI.</li><li>Many of these tools ship a CLI, so you don&rsquo;t have to build API wrappers from scratch &mdash; have your code call the CLI to pull JSON + UI article links, with an LLM guiding what to extract and how to present it.</li></ul></div>
 </section>
 <section class="slide" data-index="16">
   <div class="module-tag">Signal to Noise and Triage</div>
