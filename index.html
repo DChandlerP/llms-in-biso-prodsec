@@ -314,8 +314,8 @@ gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile
   <h2>SAST Deep Dive: Multi-Partite Markdown Triage</h2>
   <div class="subtitle">Take an export from your SAST tool (Policy, Severity, Risk Score, File Name, Line, Repo) and assemble a general markdown prompt plus category-specific sub-markdowns.</div>
   <div class="grid-2">
-    <div class="card"><h3>General File: <code>triage-master.md</code></h3><ul><li><strong>Environment &amp; Scope:</strong> Check whether the finding is in production runtime code vs. tests or CI/CD pipelines (lower risk than prod, though not zero risk).</li><li><strong>Shared Contract:</strong> Sets the AppSec reviewer persona, reachability rules, and strict JSON output schema across every policy.</li></ul></div>
-    <div class="card"><h3>Sub-Markdowns: <code>policies/*.md</code></h3><ul><li><code>logging-and-errors.md</code> &mdash; API/browser exposure vs. internal log platforms</li><li><code>input-sanitization.md</code> &mdash; SQLi, XSS, path/OS cmd, enums &amp; upstream checks</li><li><code>weak-random-crypto.md</code> &mdash; Pseudorandom &amp; weak hashing sinks</li></ul></div>
+    <div class="card"><h3>General File: <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/triage-master.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>triage-master.md</code></a></h3><ul><li><strong>Environment &amp; Scope:</strong> Check whether the finding is in production runtime code vs. tests or CI/CD pipelines (lower risk than prod, though not zero risk).</li><li><strong>Shared Contract:</strong> Sets the AppSec reviewer persona, reachability rules, and strict JSON output schema across every policy.</li></ul></div>
+    <div class="card"><h3>Sub-Markdowns: <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/tree/main/examples/sast-triage/policies" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>policies/*.md</code></a></h3><ul><li><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/logging-and-errors.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>logging-and-errors.md</code></a> &mdash; API/browser exposure vs. internal log platforms</li><li><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/input-sanitization.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>input-sanitization.md</code></a> &mdash; SQLi, XSS, path/OS cmd, enums &amp; upstream checks</li><li><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/weak-random-and-crypto.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>weak-random-and-crypto.md</code></a> &mdash; Pseudorandom &amp; weak hashing sinks</li></ul></div>
   </div>
   <pre># Multi-partite prompt assembly from SAST CSV export row:
 prompt = read(&quot;triage-master.md&quot;) + &quot;\n\n&quot; + read(f&quot;policies/{category_for(row['Policy'])}.md&quot;)
@@ -350,14 +350,14 @@ Explain what the hash protects.</pre>
   <div class="subtitle">Each sub-markdown encodes the exact questions an AppSec engineer asks when triaging that vulnerability category.</div>
   <div class="grid-2">
     <div class="card">
-      <h3><code>policies/logging-and-errors.md</code></h3>
+      <h3><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/logging-and-errors.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>policies/logging-and-errors.md</code></a></h3>
       <pre>Scope: Unsanitized logger input, CRLF log injection, error leaks.
 1. Is this in prod code, tests, or CI/CD pipelines? (Pipelines/tests are lower risk than prod, not zero risk.)
 2. Exposure check: Is the error/log returned to the user in an API response, already visible in the browser, or only sent to internal logging platforms?
 3. Flag internal-only logs as lower severity unless secrets/PII leak.</pre>
     </div>
     <div class="card">
-      <h3><code>policies/input-sanitization.md</code></h3>
+      <h3><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/input-sanitization.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>policies/input-sanitization.md</code></a></h3>
       <pre>Scope: SQLi, XSS, path traversal, OS cmd, regex, mixed trusted/untrusted data.
 1. Reachability: Is this input actually exposed to or controlled by an external user?
 2. Upstream sanitization: Trace callers to see if validation or encoding already happened earlier in the flow.
