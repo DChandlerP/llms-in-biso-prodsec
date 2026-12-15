@@ -314,12 +314,12 @@ gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile
   <h2>SAST Deep Dive: Multi-Partite Markdown Triage</h2>
   <div class="subtitle">Take an export from your SAST tool (Policy, Severity, Risk Score, File Name, Line, Repo) and assemble a general markdown prompt plus category-specific sub-markdowns.</div>
   <div class="grid-2">
-    <div class="card"><h3>General File: <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/triage-master.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>triage-master.md</code></a></h3><ul><li><strong>Environment &amp; Scope:</strong> Check whether the finding is in production runtime code vs. tests or CI/CD pipelines (lower risk than prod, though not zero risk).</li><li><strong>Shared Contract:</strong> Sets the AppSec reviewer persona, reachability rules, and strict JSON output schema across every policy.</li></ul></div>
-    <div class="card"><h3>Sub-Markdowns: <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/README.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>policies/*.md</code></a></h3><ul><li><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/logging-and-errors.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>logging-and-errors.md</code></a> &mdash; Exception leaks, logger &amp; CRLF</li><li><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/input-sanitization.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>input-sanitization.md</code></a> &mdash; Trusted/untrusted data, XSS, SQLi, paths, enums</li><li><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/weak-random-and-crypto.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>weak-random-and-crypto.md</code></a> &mdash; Pseudorandom, hashing, JWT &amp; Bidi Unicode</li><li><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/timing-and-transport.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>timing-and-transport.md</code></a> &mdash; Timing, cookies, CSRF, Helmet &amp; TLS</li><li><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/c-cpp-memory-and-legacy.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>c-cpp-memory-and-legacy.md</code></a> &mdash; <code>signal()</code>, <code>snprintf</code> overlap, memory</li></ul></div>
+    <div class="card"><h3>Master Orchestrator: <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/triage-master.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>triage-master.md</code></a></h3><ul><li><strong>Explicit Step 0 Routing:</strong> Embeds a complete Policy-to-Playbook Routing Table (plus <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policy_routing.json" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>policy_routing.json</code></a> &amp; <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/build_prompt.py" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>build_prompt.py</code></a>) so the LLM deterministically loads the right sub-prompt.</li><li><strong>Scope &amp; Evidence Contract:</strong> Classifies prod vs. CI pipelines vs. tests (lower risk &ne; zero risk), requires exact line citations, and locks output to a 16-field JSON schema.</li></ul></div>
+    <div class="card"><h3>7 Policy Playbooks: <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/README.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>policies/01&ndash;07</code></a></h3><ul><li><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/01-injection-and-dataflow.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>01-injection-and-dataflow.md</code></a> &amp; <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/02-xss-and-client-dom.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>02-xss-and-client-dom.md</code></a></li><li><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/03-logging-crlf-and-errors.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>03-logging-crlf-and-errors.md</code></a> &amp; <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/04-crypto-random-and-hashing.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>04-crypto-random-and-hashing.md</code></a></li><li><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/05-timing-auth-cookies-and-headers.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>05-timing-auth-cookies-and-headers.md</code></a>, <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/06-transport-tls-and-network.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>06-transport-tls</code></a> &amp; <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/07-c-cpp-memory-and-legacy.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>07-c-cpp</code></a></li></ul></div>
   </div>
-  <pre># Multi-partite prompt assembly from SAST CSV export row:
-prompt = read(&quot;triage-master.md&quot;) + &quot;\n\n&quot; + read(f&quot;policies/{category_for(row['Policy'])}.md&quot;)
-# Output JSON: {&quot;is_prod_code&quot;: bool, &quot;risk_tier&quot;: &quot;prod|pipeline|test&quot;, &quot;is_false_positive&quot;: bool, &quot;evidence&quot;: &quot;...&quot;}</pre>
+  <pre># Validate 100% deterministic policy routing across a SAST CSV export &amp; assemble a finding prompt:
+python3 examples/sast-triage/build_prompt.py --validate-csv sast-export.csv
+python3 examples/sast-triage/build_prompt.py --csv sast-export.csv --row 1 --code-file Service.java</pre>
 </section>
 <section class="slide" data-index="14">
   <div class="module-tag">Signal to Noise and Triage</div>
@@ -327,7 +327,7 @@ prompt = read(&quot;triage-master.md&quot;) + &quot;\n\n&quot; + read(f&quot;pol
   <div class="subtitle">Policy-specific subprompts tell the LLM exactly what distinguishes a real vulnerability from benign engineering code.</div>
   <div class="grid-2">
     <div class="card">
-      <h3>Subprompt: Insecure Pseudorandom</h3>
+      <h3><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/04-crypto-random-and-hashing.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Subprompt: Insecure Pseudorandom</a></h3>
       <pre>Policy: CWE-338 (Math.random / java.util.Random)
 Task: Trace the generated random value from {{line}} to every downstream sink.
 - Flag as TRUE POSITIVE if used for: session IDs, auth/CSRF tokens, password resets, OTPs, API keys, or crypto salts.
@@ -335,7 +335,7 @@ Task: Trace the generated random value from {{line}} to every downstream sink.
 Cite the exact variable and sink in evidence.</pre>
     </div>
     <div class="card">
-      <h3>Subprompt: Weak Hashing (MD5 / SHA-1)</h3>
+      <h3><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/04-crypto-random-and-hashing.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Subprompt: Weak Hashing (MD5 / SHA-1)</a></h3>
       <pre>Policy: CWE-328 (Weak Hash Algorithm)
 Task: Trace the digest output from {{line}} to where it is consumed.
 - Flag as TRUE POSITIVE if used for: password hashing, digital signatures, auth tokens, HMACs, or tamper-proof integrity checks.
@@ -350,14 +350,14 @@ Explain what the hash protects.</pre>
   <div class="subtitle">Each sub-markdown encodes the exact questions an AppSec engineer asks when triaging that vulnerability category.</div>
   <div class="grid-2">
     <div class="card">
-      <h3><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/logging-and-errors.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>policies/logging-and-errors.md</code></a></h3>
+      <h3><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/03-logging-crlf-and-errors.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>policies/03-logging-crlf-and-errors.md</code></a></h3>
       <pre>Scope: Unsanitized logger input, CRLF log injection, error leaks.
 1. Is this in prod code, tests, or CI/CD pipelines? (Pipelines/tests are lower risk than prod, not zero risk.)
 2. Exposure check: Is the error/log returned to the user in an API response, already visible in the browser, or only sent to internal logging platforms?
 3. Flag internal-only logs as lower severity unless secrets/PII leak.</pre>
     </div>
     <div class="card">
-      <h3><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/input-sanitization.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>policies/input-sanitization.md</code></a></h3>
+      <h3><a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/policies/01-injection-and-dataflow.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>policies/01-injection-and-dataflow.md</code></a></h3>
       <pre>Scope: SQLi, XSS, path traversal, OS cmd, regex, mixed trusted/untrusted data.
 1. Reachability: Is this input actually exposed to or controlled by an external user?
 2. Upstream sanitization: Trace callers to see if validation or encoding already happened earlier in the flow.

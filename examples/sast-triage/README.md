@@ -1,25 +1,40 @@
 # Multi-Partite SAST Triage Prompt System
 
-A vendor-neutral example of a **multi-partite markdown triage architecture** designed for triaging large SAST CSV exports (modeled after a real-world export of **3,910 open findings across 97 policies** spanning Java, JavaScript, Python, C#, C/C++, Kotlin, Go, and VB.NET).
+A production-grade, vendor-neutral example of a **multi-partite SAST triage prompt library and deterministic router**, designed to triage real-world SAST CSV exports (`3,910+` open findings across `117` distinct scanner policies spanning Java, JavaScript/TypeScript, Python, C#, C/C++, Kotlin, Go, and VB.NET).
 
-## Why Multi-Partite Markdown?
-A single giant prompt trying to cover 97 SAST rules wastes input tokens on irrelevant instructions and degrades reasoning accuracy. Splitting the prompt into:
-1. **One shared master file ([`triage-master.md`](./triage-master.md))** — enforces the skeptical AppSec mindset, production vs. pipeline vs. test scope classification, source-to-sink tracing, and a strict JSON output schema.
-2. **Category-specific sub-markdowns (`policies/*.md`)** — injects deep, rule-specific false-positive decision trees and code examples only for the policy being triaged.
+---
 
-```python
-# Conceptual prompt assembly from a SAST CSV export row
-master = Path("triage-master.md").read_text()
-subprompt = Path(f"policies/{map_policy_to_file(row['Policy'])}").read_text()
-final_prompt = master.replace("{{APPEND_SUB_MARKDOWN_HERE}}", subprompt)
+## How the LLM Knows Which Sub-Prompt to Load
+
+A common failure mode when splitting prompts across multiple markdown files is leaving the model guessing which sub-file applies. This system solves routing in **both** agentic and programmatic workflows:
+
+1. **Agentic / IDE / CLI Mode (Repo-Aware LLM):**
+   - [`triage-master.md`](./triage-master.md) contains **Step 0: Mandatory Policy-to-Playbook Routing**, an explicit routing table mapping every CSV `Policy` pattern to its exact `policies/01-*.md`..`policies/07-*.md` file.
+   - The LLM is required to read the matched playbook(s) *before* inspecting code and record them in `"playbooks_loaded"` inside the JSON output (so you can audit that the right playbook was actually used).
+2. **Programmatic / Batch Python Mode ([`build_prompt.py`](./build_prompt.py) + [`policy_routing.json`](./policy_routing.json)):**
+   - Instead of relying on the LLM to pick files in bulk API runs, `build_prompt.py` deterministically resolves `row['Policy']` against `policy_routing.json`, computes a fast local filename scope hint (`prod_runtime` vs. `ci_pipeline` vs. `test_or_mock`), and injects the exact matched `policies/*.md` file(s) directly into `triage-master.md`.
+
+```bash
+# 1. Verify 100% routing coverage against your own SAST CSV export (prints no repo names)
+python3 build_prompt.py --validate-csv /path/to/sast-export.csv
+
+# 2. Assemble a complete, ready-to-send prompt for row 1 of your CSV + source file
+python3 build_prompt.py --csv /path/to/sast-export.csv --row 1 --code-file /path/to/File.java
 ```
 
-## Policy-to-Sub-Markdown Mapping
+---
 
-| Sub-Markdown | Policy Families Covered | Why Static Scanners Over-Fire Here |
-| :--- | :--- | :--- |
-| [`policies/input-sanitization.md`](./policies/input-sanitization.md) | Mixed trusted/untrusted data structures, XSS (DOM/React/Angular/HTTP response), File Path & FS ops, SQLi (Java/Spring/C#/Python), OS Commands, Dynamic Regex (ReDoS), XXE, XPath, Open Redirect, SSRF, Deserialization | Misses upstream validation helpers, `enum`/allowlist constraints, internal-only inputs, path canonicalization, and JSON-only API responses |
-| [`policies/logging-and-errors.md`](./policies/logging-and-errors.md) | Exception message leakage, CRLF injection, unsanitized logger input, format strings, stdout leakage | Doesn't distinguish API/browser exposure from internal-only logging platforms, structured JSON log encoders, or CI/test code |
-| [`policies/weak-random-and-crypto.md`](./policies/weak-random-and-crypto.md) | Insufficient random / weak PRNG (`Math.random`, `java.util.Random`, Python `random`), Weak Hashing (`MD5`/`SHA-1`), ECB/CBC/DES, missing JWT signature verification, Bidirectional Unicode | Flags non-security uses (retry jitter, UI ordering, file-change cache keys/ETags, legitimate RTL i18n text) as high-risk crypto bugs |
-| [`policies/timing-and-transport.md`](./policies/timing-and-transport.md) | Observable Timing Discrepancy (JS/Java), Missing `HttpOnly`/`Secure` cookies, Missing C# anti-forgery tokens, Missing Helmet / CORS, Missing TLS/SSL validation, Insecure HTTP/SMTP/WebSocket | Flags `===`/`.equals()` on non-secret IDs, UI preference cookies, stateless JWT APIs (no CSRF), gateway-managed headers, and dev/test TLS configs |
-| [`policies/c-cpp-memory-and-legacy.md`](./policies/c-cpp-memory-and-legacy.md) | Deprecated `signal()` API, overlapping `sprintf`/`snprintf` buffers, integer overflow/wraparound, `free()` on non-heap memory | Flags benign `SIGTERM`/`SIGINT` shutdown handlers or non-aliasing buffers without verifying pointer overlap |
+## File Structure & Playbook Index
+
+| File | Purpose |
+| :--- | :--- |
+| [`triage-master.md`](./triage-master.md) | Master orchestrator: Principal AppSec persona, anti-hallucination rules, **Step 0 Policy Routing Table**, 5-tier code-scope rubric (`prod_runtime`, `ci_pipeline`, `dev_cli_or_tool`, `test_or_mock`, `dead_or_unreachable`), source-to-sink tracing protocol, and strict 16-field JSON output schema |
+| [`policy_routing.json`](./policy_routing.json) | Machine-readable regex routing map covering all 117 policy patterns + pre-LLM filename scope heuristics |
+| [`build_prompt.py`](./build_prompt.py) | Zero-dependency Python CLI to validate CSV routing coverage and assemble combined prompts |
+| [`policies/01-injection-and-dataflow.md`](./policies/01-injection-and-dataflow.md) | Mixed trusted/untrusted Java structures, SQLi/NoSQLi, File Path / Zip Slip / FileUpload, OS Command, ReDoS, XXE, XPath, Open Redirect, SSRF, Deserialization, `eval` |
+| [`policies/02-xss-and-client-dom.md`](./policies/02-xss-and-client-dom.md) | DOM XSS, React `dangerouslySetInnerHTML`, Angular `DomSanitizer`/XSSi, JSON vs. HTML HTTP response XSS, manual HTML sanitization traps, `postMessage` origin checks |
+| [`policies/03-logging-crlf-and-errors.md`](./policies/03-logging-crlf-and-errors.md) | 4-tier exposure matrix (API response vs. already visible in browser vs. internal log platforms vs. CI/tests), structured JSON logging vs. CRLF, `@ControllerAdvice`, format strings, Flask debug, `phpinfo` |
+| [`policies/04-crypto-random-and-hashing.md`](./policies/04-crypto-random-and-hashing.md) | Sink-by-sink trees for `Math.random`/`Random`/`random`, `MD5`/`MDx`/`SHA-1`/`CRC32`/`Adler-32` (caching/ETags vs. security), ECB/CBC/DES, gateway-verified JWTs, Trojan Source Bidirectional Unicode vs. RTL i18n |
+| [`policies/05-timing-auth-cookies-and-headers.md`](./policies/05-timing-auth-cookies-and-headers.md) | `Observable Timing Discrepancy` (secret vs. non-secret comparisons), auth vs. UI/CSRF cookies, stateless C# Bearer JWT APIs vs. cookie CSRF, gateway-injected Helmet/CORS |
+| [`policies/06-transport-tls-and-network.md`](./policies/06-transport-tls-and-network.md) | Disabled TLS/SSL cert & hostname verification, raw Java `SSLSocket`, HTTP/WebSocket behind TLS-terminating Ingress/mTLS, XML namespace URI false positives, SMTP/FTP, Go `serve` |
+| [`policies/07-c-cpp-memory-and-legacy.md`](./policies/07-c-cpp-memory-and-legacy.md) | Deprecated `signal()` API, overlapping `sprintf`/`snprintf` buffers, integer overflow/wraparound, non-heap `free()` |

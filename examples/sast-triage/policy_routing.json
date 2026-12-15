@@ -1,0 +1,152 @@
+{
+  "version": "1.0",
+  "description": "Deterministic policy-to-playbook routing rules for multi-partite SAST triage. First matching rule(s) apply; if multi_match is true, all matching playbooks are loaded.",
+  "routes": [
+    {
+      "id": "injection_and_dataflow",
+      "playbook": "policies/01-injection-and-dataflow.md",
+      "description": "SQLi, NoSQLi, OS command, file path/FS/Zip Slip, ReDoS, XXE, XPath, open redirect, SSRF, deserialization, eval/code-gen, mixed trusted/untrusted data",
+      "patterns": [
+        "trusted and untrusted data inside the same data structure",
+        "in sql query",
+        "in nosql query",
+        "in os command",
+        "in file path",
+        "in file system operation",
+        "fileupload filename",
+        "zip slip",
+        "in regular expression",
+        "xml external entity",
+        "vulnerable xml libraries",
+        "in xpath",
+        "in redirect",
+        "in http request \\(ssrf\\)",
+        "deserialization method",
+        "'eval' type function",
+        "external input in code generation"
+      ]
+    },
+    {
+      "id": "xss_and_client_dom",
+      "playbook": "policies/02-xss-and-client-dom.md",
+      "description": "DOM XSS, React/Angular XSS, HTTP response/output stream/echo XSS, manual HTML sanitization, postMessage/message origin checks",
+      "patterns": [
+        "\\(xss\\)",
+        "\\(xssi\\)",
+        "domsanitizer",
+        "react inner html",
+        "dynamic html insertion",
+        "raw html strings",
+        "manual html sanitization",
+        "origin check in message handler",
+        "permissive origin in postmessage"
+      ]
+    },
+    {
+      "id": "logging_crlf_and_errors",
+      "playbook": "policies/03-logging-crlf-and-errors.md",
+      "description": "Exception leakage, CRLF injection, logger input/info leakage, format strings, stdout, phpinfo, Flask debug, sensitive data in HTTP req/dynamic file gen, screenshot option",
+      "patterns": [
+        "crlf injection",
+        "in logger message",
+        "in exception message",
+        "standard output stream",
+        "in format string",
+        "phpinfo",
+        "flask debug mode",
+        "sensitive data in http request",
+        "sensitive data in dynamic file generation",
+        "permissive screenshot option"
+      ]
+    },
+    {
+      "id": "crypto_random_and_hashing",
+      "playbook": "policies/04-crypto-random-and-hashing.md",
+      "description": "Insufficient random, weak PRNG, weak hashing (MD5/MDx/SHA-1/CRC32/Adler-32), ECB/CBC/DES, JWT signature verification, integrity check, bidirectional Unicode",
+      "patterns": [
+        "insufficient random value",
+        "pseudo-random number generator",
+        "weak hashing library",
+        "ecb cipher mode",
+        "cipher block chaining",
+        "weak encryption algorithm",
+        "signature verification of jwt",
+        "support for integrity check",
+        "bidirectional unicode"
+      ]
+    },
+    {
+      "id": "timing_auth_cookies_and_headers",
+      "playbook": "policies/05-timing-auth-cookies-and-headers.md",
+      "description": "Observable timing discrepancy, HttpOnly/Secure/default cookies, C# anti-forgery token, Helmet, server fingerprinting, CORS",
+      "patterns": [
+        "observable timing discrepancy",
+        "cookie configuration",
+        "anti-forgery token",
+        "helmet configuration",
+        "server fingerprinting",
+        "access-control-allow-origin"
+      ]
+    },
+    {
+      "id": "transport_tls_and_network",
+      "playbook": "policies/06-transport-tls-and-network.md",
+      "description": "TLS/SSL validation & hostname verification, naive SSL socket, insecure HTTP/SMTP/FTP/WebSocket, insecure HTTP server config, Go serve, permissive file assignment",
+      "patterns": [
+        "missing tls validation",
+        "ssl certificate verification",
+        "ssl hostname verifier",
+        "naive socket class",
+        "insecure http connection",
+        "insecure smtp connection",
+        "insecure ftp connection",
+        "insecure websocket connection",
+        "secure http server configuration",
+        "vulnerable 'serve' function",
+        "permissive file assignment"
+      ]
+    },
+    {
+      "id": "c_cpp_memory_and_legacy",
+      "playbook": "policies/07-c-cpp-memory-and-legacy.md",
+      "description": "Deprecated signal() API, sprintf/snprintf buffer overlap, integer overflow/wraparound, non-heap free()",
+      "patterns": [
+        "signal\\(\\) api",
+        "sprintf\\(\\), snprintf\\(\\)",
+        "integer overflow or wraparound",
+        "calls free\\(\\) on a pointer"
+      ]
+    }
+  ],
+  "scope_heuristics": {
+    "test_or_mock": [
+      "(^|/|_)tests?(/|_|\\.)",
+      "\\.spec\\.",
+      "\\.test\\.",
+      "tests?\\.[a-z]+$",
+      "(^|/|_)mocks?(/|_|\\.)",
+      "mocks?\\.[a-z]+$",
+      "(^|/|_)fixtures?(/|_|\\.)",
+      "(^|/|_)samples?(/|_|\\.)",
+      "(^|/|_)examples?(/|_|\\.)"
+    ],
+    "ci_pipeline": [
+      "\\.github/workflows/",
+      "jenkinsfile",
+      "gitlab-ci",
+      "azure-pipelines",
+      "pipelines?",
+      "workflows?",
+      "(^|/|_)(ci|deploy)(/|_|\\.)"
+    ],
+    "dev_cli_or_tool": [
+      "(^|/|_)scripts?(/|_|\\.)",
+      "scripts?\\.[a-z]+$",
+      "(^|/|_)tools?(/|_|\\.)",
+      "(^|/|_)cli(/|_|\\.)",
+      "cli\\.[a-z]+$",
+      "(^|/|_)migrations?(/|_|\\.)",
+      "(^|/|_)seed(/|_|\\.)"
+    ]
+  }
+}
