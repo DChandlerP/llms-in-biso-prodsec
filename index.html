@@ -151,13 +151,13 @@
 <header>
   <div class="brand">Using LLMs in BISO and Product Security Work</div>
   <div class="controls">
-    <span id="counter" style="color: var(--muted); margin-right: 6px;">1 / 23</span>
+    <span id="counter" style="color: var(--muted); margin-right: 6px;">1 / 24</span>
     <button onclick="toggleGrid()">All Slides (G)</button>
     <button onclick="prevSlide()">Prev</button>
     <button class="primary" onclick="nextSlide()">Next</button>
   </div>
 </header>
-<div class="progress-bar"><div id="progress" class="progress-fill" style="width: 4.35%;"></div></div>
+<div class="progress-bar"><div id="progress" class="progress-fill" style="width: 4.17%;"></div></div>
 
 <main id="stage">
 <section class="slide active" data-index="0">
@@ -311,17 +311,15 @@ gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile
 </section>
 <section class="slide" data-index="13">
   <div class="module-tag">Signal to Noise and Triage</div>
-  <h2>SAST Deep Dive: Master Prompt + Policy Subprompts</h2>
-  <div class="subtitle">Grab all SAST policies upfront, use a master triage prompt for shared context and JSON output, and route each finding to a policy-specific subprompt.</div>
+  <h2>SAST Deep Dive: Multi-Partite Markdown Triage</h2>
+  <div class="subtitle">Take an export from your SAST tool (Policy, Severity, Risk Score, File Name, Line, Repo) and assemble a general markdown prompt plus category-specific sub-markdowns.</div>
   <div class="grid-2">
-    <div class="card"><h3>The Two-Layer Architecture</h3><ul><li><strong>Policy Mapping:</strong> Pull every rule/policy ID from your SAST tool upfront and map each policy to tailored inspection instructions.</li><li><strong>Master Prompt:</strong> Defines the AppSec reviewer persona, repo context, reachability checks, and strict JSON output schema.</li><li><strong>Policy Subprompts:</strong> Inject rule-specific logic (e.g., Pseudorandom vs. Weak Hashing vs. SQLi) so the LLM checks the exact right sink.</li></ul></div>
-    <div class="card"><h3>What Subprompts Check</h3><ul><li><strong>Simple Context:</strong> Weak hashes (MD5/SHA-1) for cache keys vs. passwords; <code>Math.random()</code> for jitter vs. session tokens.</li><li><strong>Complex Dataflow:</strong> Custom validation helpers a few lines upstream or unreachable internal methods never hit by external input.</li></ul></div>
+    <div class="card"><h3>General File: <code>triage-master.md</code></h3><ul><li><strong>Environment &amp; Scope:</strong> Check whether the finding is in production runtime code vs. tests or CI/CD pipelines (lower risk than prod, though not zero risk).</li><li><strong>Shared Contract:</strong> Sets the AppSec reviewer persona, reachability rules, and strict JSON output schema across every policy.</li></ul></div>
+    <div class="card"><h3>Sub-Markdowns: <code>policies/*.md</code></h3><ul><li><code>logging-and-errors.md</code> &mdash; API/browser exposure vs. internal log platforms</li><li><code>input-sanitization.md</code> &mdash; SQLi, XSS, path/OS cmd, enums &amp; upstream checks</li><li><code>weak-random-crypto.md</code> &mdash; Pseudorandom &amp; weak hashing sinks</li></ul></div>
   </div>
-  <pre># Master Triage Prompt (shared across all policies)
-Role: AppSec engineer triaging SAST finding {{policy_id}} in {{file_path}}:{{line}}.
-Context: Code snippet + callers.
-Policy Instructions: {{subprompt_for_policy(policy_id)}}
-Output JSON only: {&quot;is_false_positive&quot;: bool, &quot;sink_purpose&quot;: &quot;...&quot;, &quot;evidence&quot;: &quot;...&quot;}</pre>
+  <pre># Multi-partite prompt assembly from SAST CSV export row:
+prompt = read(&quot;triage-master.md&quot;) + &quot;\n\n&quot; + read(f&quot;policies/{category_for(row['Policy'])}.md&quot;)
+# Output JSON: {&quot;is_prod_code&quot;: bool, &quot;risk_tier&quot;: &quot;prod|pipeline|test&quot;, &quot;is_false_positive&quot;: bool, &quot;evidence&quot;: &quot;...&quot;}</pre>
 </section>
 <section class="slide" data-index="14">
   <div class="module-tag">Signal to Noise and Triage</div>
@@ -348,6 +346,27 @@ Explain what the hash protects.</pre>
 </section>
 <section class="slide" data-index="15">
   <div class="module-tag">Signal to Noise and Triage</div>
+  <h2>SAST Sub-Markdowns: Logging &amp; Input Sanitization</h2>
+  <div class="subtitle">Each sub-markdown encodes the exact questions an AppSec engineer asks when triaging that vulnerability category.</div>
+  <div class="grid-2">
+    <div class="card">
+      <h3><code>policies/logging-and-errors.md</code></h3>
+      <pre>Scope: Unsanitized logger input, CRLF log injection, error leaks.
+1. Is this in prod code, tests, or CI/CD pipelines? (Pipelines/tests are lower risk than prod, not zero risk.)
+2. Exposure check: Is the error/log returned to the user in an API response, already visible in the browser, or only sent to internal logging platforms?
+3. Flag internal-only logs as lower severity unless secrets/PII leak.</pre>
+    </div>
+    <div class="card">
+      <h3><code>policies/input-sanitization.md</code></h3>
+      <pre>Scope: SQLi, XSS, path traversal, OS cmd, regex, mixed trusted/untrusted data.
+1. Reachability: Is this input actually exposed to or controlled by an external user?
+2. Upstream sanitization: Trace callers to see if validation or encoding already happened earlier in the flow.
+3. Enums / allowlists: Check if the input is constrained to an enum or fixed set of choices so users can only pick safe values.</pre>
+    </div>
+  </div>
+</section>
+<section class="slide" data-index="16">
+  <div class="module-tag">Signal to Noise and Triage</div>
   <h2>SCA Triage: CVSS vs. EPSS API Enrichment</h2>
   <div class="subtitle"><strong>SCA (Software Composition Analysis)</strong> scans your open-source dependencies and third-party libraries for known vulnerabilities (CVEs). Base CVSS severity measures theoretical impact, while EPSS predicts real-world exploitation probability.</div>
   <div class="grid-2">
@@ -360,7 +379,7 @@ epss = requests.get(f&quot;https://api.first.org/data/v1/epss?cve={cve}&quot;).j
 print(f&quot;{cve} -&gt; EPSS: {float(epss[&#x27;epss&#x27;])*100:.2f}%, Percentile: {float(epss[&#x27;percentile&#x27;])*100:.1f}%&quot;)</pre>
   <div class="card"><h3>Commercial Threat Intel APIs &amp; CLIs</h3><ul><li>Paid threat-intel feeds add context free feeds lack: active in-the-wild exploitation flags, linked threat actors and malware families, TTPs, workarounds, and a direct link to the full write-up in the platform&rsquo;s UI.</li><li>Many of these tools ship a CLI, so you don&rsquo;t have to build API wrappers from scratch &mdash; have your code call the CLI to pull JSON + UI article links, with an LLM guiding what to extract and how to present it.</li></ul></div>
 </section>
-<section class="slide" data-index="16">
+<section class="slide" data-index="17">
   <div class="module-tag">Signal to Noise and Triage</div>
   <h2>Scanning Org Repos for Non Default Configurations</h2>
   <div class="subtitle">Prove whether your applications actually enable the vulnerable feature required by a high profile CVE.</div>
@@ -381,7 +400,7 @@ gh search code --owner my-org &quot;csrf().disable()&quot; --language java</pre>
     </ul>
   </div>
 </section>
-<section class="slide" data-index="17">
+<section class="slide" data-index="18">
   <div class="module-tag">Spring Actuator Recipes</div>
   <h2>BISO Recipes: Unauthenticated APIs and Actuator /health Leaks</h2>
   <div class="subtitle">A single property change in Spring Boot turns a safe UP/DOWN status check into an internal infrastructure disclosure.</div>
@@ -396,7 +415,7 @@ management.endpoint.health.show-details=always
 {&quot;status&quot;:&quot;UP&quot;}
 {&quot;status&quot;:&quot;UP&quot;,&quot;components&quot;:{&quot;db&quot;:{&quot;details&quot;:{&quot;database&quot;:&quot;PostgreSQL 15.4&quot;,&quot;hello&quot;:1}},&quot;diskSpace&quot;:{&quot;details&quot;:{&quot;path&quot;:&quot;/var/app&quot;}}}}</pre>
 </section>
-<section class="slide" data-index="18">
+<section class="slide" data-index="19">
   <div class="module-tag">Spring Actuator Recipes</div>
   <h2>Spring Boot Actuator Deep Dive: /heapdump and /env in Production</h2>
   <div class="subtitle">Diagnostic endpoints built for local troubleshooting become full credential compromises when exposed in production.</div>
@@ -411,7 +430,7 @@ management:
       exposure:
         include: health,info,env,heapdump</pre>
 </section>
-<section class="slide" data-index="19">
+<section class="slide" data-index="20">
   <div class="module-tag">Spring Actuator Recipes</div>
   <h2>Prompting for Actuator Exposure: Best Practices in Action</h2>
   <div class="subtitle">Apply Context, Perspective, negative constraints, and strict Output Shape so the LLM checks both config files and Spring Security rules without false positives.</div>
@@ -427,7 +446,7 @@ Task:
 3. Ignore application-local.*, application-dev.*, test fixtures, and commented lines.
 Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [], &quot;auth_bypass&quot;: bool, &quot;evidence&quot;: &quot;file:line&quot;, &quot;fix&quot;: &quot;...&quot;}</pre>
 </section>
-<section class="slide" data-index="20">
+<section class="slide" data-index="21">
   <div class="module-tag">The Frontier and Discussion</div>
   <h2>Automated Penetration Testing: Harnesses in the Wild and in Code</h2>
   <div class="subtitle">Execution harnesses, sandbox verification, and guardrail tuning matter more than model mysticism.</div>
@@ -436,7 +455,7 @@ Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [],
     <div class="card"><h3>Shannon (White Box Source Access)</h3><ul><li>Assumes access to the application codebase to read routes, form exploit hypotheses, and verify findings in a sandbox.</li><li>Shows why defensive teams with source access hold an asymmetric advantage when they pair code context with execution harnesses.</li></ul></div>
   </div>
 </section>
-<section class="slide" data-index="21">
+<section class="slide" data-index="22">
   <div class="module-tag">The Frontier and Discussion</div>
   <h2>Driving Remediation Through Visual Storytelling</h2>
   <div class="subtitle">Raw JSON and spreadsheets do not change engineering priorities; tailored product group visuals do.</div>
@@ -445,7 +464,7 @@ Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [],
     <div class="card"><h3>Closing the Loop</h3><ul><li>Bring those visuals to monthly risk check ins, track burn down over time, and automate repeat checks so teams see measurable progress.</li></ul></div>
   </div>
 </section>
-<section class="slide" data-index="22">
+<section class="slide" data-index="23">
   <div class="module-tag">The Frontier and Discussion</div>
   <h2>Open Discussion and Q&amp;A</h2>
   <div class="subtitle">How are your teams using local or internal models in security engineering today?</div>
@@ -458,7 +477,7 @@ Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [],
 
 <div id="grid-modal">
   <div class="modal-header">
-    <h2>All 23 Slides</h2>
+    <h2>All 24 Slides</h2>
     <button onclick="toggleGrid()">Close (Esc)</button>
   </div>
   <div id="thumb-grid" class="thumb-grid">
@@ -475,16 +494,17 @@ Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [],
 <div class="thumb" data-thumb="10" onclick="goToSlide(10)"><div class="thumb-num">Slide 11</div><div class="thumb-title">Using API Specs and Postman Collections</div></div>
 <div class="thumb" data-thumb="11" onclick="goToSlide(11)"><div class="thumb-num">Slide 12</div><div class="thumb-title">SAST Triage: Proving Code Is Actually Production</div></div>
 <div class="thumb" data-thumb="12" onclick="goToSlide(12)"><div class="thumb-num">Slide 13</div><div class="thumb-title">Cheap Local NLP and NER Before Calling an LLM</div></div>
-<div class="thumb" data-thumb="13" onclick="goToSlide(13)"><div class="thumb-num">Slide 14</div><div class="thumb-title">SAST Deep Dive: Master Prompt + Policy Subprompts</div></div>
+<div class="thumb" data-thumb="13" onclick="goToSlide(13)"><div class="thumb-num">Slide 14</div><div class="thumb-title">SAST Deep Dive: Multi-Partite Markdown Triage</div></div>
 <div class="thumb" data-thumb="14" onclick="goToSlide(14)"><div class="thumb-num">Slide 15</div><div class="thumb-title">SAST Policy Subprompts: Pseudorandom &amp; Hashing Examples</div></div>
-<div class="thumb" data-thumb="15" onclick="goToSlide(15)"><div class="thumb-num">Slide 16</div><div class="thumb-title">SCA Triage: CVSS vs. EPSS API Enrichment</div></div>
-<div class="thumb" data-thumb="16" onclick="goToSlide(16)"><div class="thumb-num">Slide 17</div><div class="thumb-title">Scanning Org Repos for Non Default Configurations</div></div>
-<div class="thumb" data-thumb="17" onclick="goToSlide(17)"><div class="thumb-num">Slide 18</div><div class="thumb-title">BISO Recipes: Unauthenticated APIs and Actuator /health Leaks</div></div>
-<div class="thumb" data-thumb="18" onclick="goToSlide(18)"><div class="thumb-num">Slide 19</div><div class="thumb-title">Spring Boot Actuator Deep Dive: /heapdump and /env in Production</div></div>
-<div class="thumb" data-thumb="19" onclick="goToSlide(19)"><div class="thumb-num">Slide 20</div><div class="thumb-title">Prompting for Actuator Exposure: Best Practices in Action</div></div>
-<div class="thumb" data-thumb="20" onclick="goToSlide(20)"><div class="thumb-num">Slide 21</div><div class="thumb-title">Automated Penetration Testing: Harnesses in the Wild and in Code</div></div>
-<div class="thumb" data-thumb="21" onclick="goToSlide(21)"><div class="thumb-num">Slide 22</div><div class="thumb-title">Driving Remediation Through Visual Storytelling</div></div>
-<div class="thumb" data-thumb="22" onclick="goToSlide(22)"><div class="thumb-num">Slide 23</div><div class="thumb-title">Open Discussion and Q&amp;A</div></div>
+<div class="thumb" data-thumb="15" onclick="goToSlide(15)"><div class="thumb-num">Slide 16</div><div class="thumb-title">SAST Sub-Markdowns: Logging &amp; Input Sanitization</div></div>
+<div class="thumb" data-thumb="16" onclick="goToSlide(16)"><div class="thumb-num">Slide 17</div><div class="thumb-title">SCA Triage: CVSS vs. EPSS API Enrichment</div></div>
+<div class="thumb" data-thumb="17" onclick="goToSlide(17)"><div class="thumb-num">Slide 18</div><div class="thumb-title">Scanning Org Repos for Non Default Configurations</div></div>
+<div class="thumb" data-thumb="18" onclick="goToSlide(18)"><div class="thumb-num">Slide 19</div><div class="thumb-title">BISO Recipes: Unauthenticated APIs and Actuator /health Leaks</div></div>
+<div class="thumb" data-thumb="19" onclick="goToSlide(19)"><div class="thumb-num">Slide 20</div><div class="thumb-title">Spring Boot Actuator Deep Dive: /heapdump and /env in Production</div></div>
+<div class="thumb" data-thumb="20" onclick="goToSlide(20)"><div class="thumb-num">Slide 21</div><div class="thumb-title">Prompting for Actuator Exposure: Best Practices in Action</div></div>
+<div class="thumb" data-thumb="21" onclick="goToSlide(21)"><div class="thumb-num">Slide 22</div><div class="thumb-title">Automated Penetration Testing: Harnesses in the Wild and in Code</div></div>
+<div class="thumb" data-thumb="22" onclick="goToSlide(22)"><div class="thumb-num">Slide 23</div><div class="thumb-title">Driving Remediation Through Visual Storytelling</div></div>
+<div class="thumb" data-thumb="23" onclick="goToSlide(23)"><div class="thumb-num">Slide 24</div><div class="thumb-title">Open Discussion and Q&amp;A</div></div>
   </div>
 </div>
 
