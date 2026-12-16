@@ -293,12 +293,54 @@ gh search code --owner my-org &quot;FROM &quot; --filename Dockerfile
 </section>
 <section class="slide" data-index="11">
   <div class="module-tag">Signal to Noise and Triage</div>
-  <h2>SAST Triage: Proving Code Is Actually Production</h2>
-  <div class="subtitle">Before asking developers to fix a SAST finding, verify that the repository is live and deployed.</div>
+  <h2>SAST Triage: Spotting Non-Production Files by Name &amp; Path</h2>
+  <div class="subtitle">Before opening tickets on a SAST export, split camelCase/snake_case file paths and lemmatize tokens &mdash; non-production noise jumps off the screen.</div>
   <div class="grid-2">
-    <div class="card"><h3>The Noise Problem</h3><ul><li>Organizations accumulate thousands of proof of concept repos, archived forks, and retired microservices.</li><li>Fixing a static analysis alert in dead code wastes engineering goodwill.</li></ul></div>
-    <div class="card"><h3>Cross Referencing Live Signals</h3><ul><li>Join SAST exports against active deployment pipelines, API gateway catalogs, asset inventory status, and recent commit velocity.</li><li>Suppress or deprioritize non production repos automatically before opening tickets.</li></ul></div>
+    <div class="card">
+      <h3>Non-Production Examples From a Real Export</h3>
+      <ul>
+        <li><strong>Tests, Specs &amp; Mocks:</strong> <code>AuthControllerTest.java</code>, <code>ArticleDialog.test.tsx</code>, <code>analytics-load.spec.ts</code>, <code>setupTests.ts</code>, <code>*.mock.service.ts</code>, <code>jest-resolver.js</code>, <code>cypress.config.js</code>, <code>artillery-body-builder.js</code></li>
+        <li><strong>Backups &amp; Dead Copies:</strong> <code>*_bkp.py</code>, <code>*_bkp_v1.py</code>, <code>privacy_old.py</code>, <code>deprecated.js</code>, <code>ResizeIframe_Backup_..._20120314.js</code></li>
+        <li><strong>CI/CD, Build, Sandboxes &amp; Vendored JS:</strong> <code>ci_summary.py</code>, <code>cd_deploy_summary.py</code>, <code>build-server.ts</code>, <code>sandbox.py</code>, <code>dummy_email_dag.py</code>, <code>jquery.fancybox.js</code> (103 vendored jQuery hits)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Lemmatized Non-Prod Filename Word Cloud (3,910 Findings)</h3>
+      <svg viewBox="0 0 520 220" width="100%" role="img" aria-label="Word cloud of lemmatized non-production filename tokens from SAST export" style="background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; display: block;">
+        <text x="268" y="108" font-size="52" font-weight="700" fill="#38bdf8" text-anchor="middle" dominant-baseline="central">test</text>
+        <text x="116" y="72"  font-size="34" font-weight="700" fill="#f472b6" text-anchor="middle" dominant-baseline="central">jquery</text>
+        <text x="414" y="82"  font-size="28" font-weight="700" fill="#34d399" text-anchor="middle" dominant-baseline="central">script</text>
+        <text x="126" y="142" font-size="26" font-weight="700" fill="#fbbf24" text-anchor="middle" dominant-baseline="central">backup</text>
+        <text x="396" y="138" font-size="24" font-weight="600" fill="#818cf8" text-anchor="middle" dominant-baseline="central">spec</text>
+        <text x="248" y="50"  font-size="23" font-weight="600" fill="#34d399" text-anchor="middle" dominant-baseline="central">build</text>
+        <text x="362" y="42"  font-size="22" font-weight="600" fill="#94a3b8" text-anchor="middle" dominant-baseline="central">install</text>
+        <text x="135" y="32"  font-size="20" font-weight="600" fill="#38bdf8" text-anchor="middle" dominant-baseline="central">tool</text>
+        <text x="232" y="166" font-size="21" font-weight="600" fill="#f472b6" text-anchor="middle" dominant-baseline="central">mock</text>
+        <text x="334" y="174" font-size="19" font-weight="600" fill="#fbbf24" text-anchor="middle" dominant-baseline="central">sandbox</text>
+        <text x="472" y="120" font-size="19" font-weight="600" fill="#38bdf8" text-anchor="middle" dominant-baseline="central">cli</text>
+        <text x="44"  y="114" font-size="19" font-weight="600" fill="#818cf8" text-anchor="middle" dominant-baseline="central">jest</text>
+        <text x="122" y="178" font-size="17" font-weight="500" fill="#94a3b8" text-anchor="middle" dominant-baseline="central">example</text>
+        <text x="450" y="168" font-size="17" font-weight="500" fill="#34d399" text-anchor="middle" dominant-baseline="central">pipeline</text>
+        <text x="460" y="44"  font-size="16" font-weight="500" fill="#fbbf24" text-anchor="middle" dominant-baseline="central">deploy</text>
+        <text x="46"  y="30"  font-size="16" font-weight="500" fill="#94a3b8" text-anchor="middle" dominant-baseline="central">legacy</text>
+        <text x="236" y="202" font-size="16" font-weight="500" fill="#818cf8" text-anchor="middle" dominant-baseline="central">artillery</text>
+        <text x="362" y="204" font-size="15" font-weight="500" fill="#f472b6" text-anchor="middle" dominant-baseline="central">deprecated</text>
+        <text x="120" y="205" font-size="14" font-weight="500" fill="#38bdf8" text-anchor="middle" dominant-baseline="central">cypress</text>
+        <text x="464" y="198" font-size="14" font-weight="500" fill="#94a3b8" text-anchor="middle" dominant-baseline="central">workflow</text>
+        <text x="38"  y="148" font-size="14" font-weight="500" fill="#fbbf24" text-anchor="middle" dominant-baseline="central">dummy</text>
+        <text x="254" y="18"  font-size="14" font-weight="500" fill="#94a3b8" text-anchor="middle" dominant-baseline="central">archive</text>
+        <text x="38"  y="180" font-size="13" font-weight="500" fill="#34d399" text-anchor="middle" dominant-baseline="central">eval</text>
+        <text x="192" y="18"  font-size="14" font-weight="500" fill="#f472b6" text-anchor="middle" dominant-baseline="central">old</text>
+        <text x="324" y="16"  font-size="14" font-weight="500" fill="#fbbf24" text-anchor="middle" dominant-baseline="central">bkp</text>
+        <text x="454" y="16"  font-size="13" font-weight="500" fill="#38bdf8" text-anchor="middle" dominant-baseline="central">sample</text>
+        <text x="148" y="110" font-size="15" font-weight="600" fill="#34d399" text-anchor="middle" dominant-baseline="central">ci / cd</text>
+      </svg>
+      <p style="font-size: 12.5px; color: var(--muted);">Top hits: <code>test</code> (234), <code>jquery</code> (103), <code>script</code> (46), <code>backup/bkp</code> (25), <code>spec</code> (17), <code>install</code> (17), <code>build</code> (16), <code>mock</code> (8), <code>cli</code> (7) &mdash; <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/sast-triage/filename_wordcloud.py" target="_blank" rel="noopener noreferrer" style="color: var(--accent);"><code>filename_wordcloud.py</code></a></p>
+    </div>
   </div>
+  <pre># 1. Split camelCase + / _ - .  2. Lemmatize (tests/testing -&gt; test, bkp/backups -&gt; backup)  3. Frequency list &amp; WordCloud
+python3 examples/sast-triage/filename_wordcloud.py --csv sast-export.csv --nonprod-only --top 20 --png wordcloud.png
+# Cross-reference remaining live repos against deployment pipelines, API catalogs &amp; commit velocity before opening tickets.</pre>
 </section>
 <section class="slide" data-index="12">
   <div class="module-tag">Signal to Noise and Triage</div>
@@ -492,7 +534,7 @@ Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [],
 <div class="thumb" data-thumb="8" onclick="goToSlide(8)"><div class="thumb-num">Slide 9</div><div class="thumb-title">Getting Ahead of Central Vulnerability Management</div></div>
 <div class="thumb" data-thumb="9" onclick="goToSlide(9)"><div class="thumb-num">Slide 10</div><div class="thumb-title">Mapping Asset IDs to Product Lines and Product Groups</div></div>
 <div class="thumb" data-thumb="10" onclick="goToSlide(10)"><div class="thumb-num">Slide 11</div><div class="thumb-title">Using API Specs and Postman Collections</div></div>
-<div class="thumb" data-thumb="11" onclick="goToSlide(11)"><div class="thumb-num">Slide 12</div><div class="thumb-title">SAST Triage: Proving Code Is Actually Production</div></div>
+<div class="thumb" data-thumb="11" onclick="goToSlide(11)"><div class="thumb-num">Slide 12</div><div class="thumb-title">SAST Triage: Spotting Non-Production Files by Name &amp; Path</div></div>
 <div class="thumb" data-thumb="12" onclick="goToSlide(12)"><div class="thumb-num">Slide 13</div><div class="thumb-title">Cheap Local NLP and NER Before Calling an LLM</div></div>
 <div class="thumb" data-thumb="13" onclick="goToSlide(13)"><div class="thumb-num">Slide 14</div><div class="thumb-title">SAST Deep Dive: Multi-Partite Markdown Triage</div></div>
 <div class="thumb" data-thumb="14" onclick="goToSlide(14)"><div class="thumb-num">Slide 15</div><div class="thumb-title">SAST Policy Subprompts: Pseudorandom &amp; Hashing Examples</div></div>
