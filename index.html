@@ -216,7 +216,7 @@
   <div class="subtitle">Tokens are subword chunks billed separately on input and output; on-prem economics depend heavily on the infrastructure and expertise you already have.</div>
   <div class="grid-2">
     <div class="card"><h3>Input vs. Output Billing &amp; Script-First ROI</h3><ul><li>You pay for input tokens (every CSV row, OpenAPI spec, and prompt you send) plus output tokens (what the model generates).</li><li>I care about token budget and ROI: I spend more effort having an LLM generate old-school scripts to do the work rather than making the LLM do the heavy lifting every run.</li><li>Mostly I ask the LLM to generate code that yields reports humans look at to drive change &mdash; only occasionally asking it to spot specific trends in those reports.</li></ul></div>
-    <div class="card"><h3>The 100x Local Model Anecdote</h3><ul><li>An internal benchmark suggested running a local model was 100x cheaper than the most expensive frontier model.</li><li>Arguably an early adopter of on-prem high-performance computing for decades &mdash; no new data centers had to be built, with physical infrastructure and deep in-house expertise already in place.</li><li>Not every company has that foundation, so the incremental cost of hosting LLMs on-prem is negligible compared to building all of that from scratch.</li><li>Compare live token costs vs. quality across providers at <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Artificial Analysis</a>.</li></ul></div>
+    <div class="card"><h3>CapEx vs. OpEx &amp; The 100x Local Model Anecdote</h3><ul><li><strong>CapEx (Capital Expenditure):</strong> Upfront investments in physical assets &mdash; like building a data center and purchasing GPU servers to host AI models on-prem.</li><li><strong>OpEx (Operational Expenditure):</strong> Ongoing recurring costs &mdash; like paying big AI providers per token via API, or the ongoing staff, power, and maintenance costs to run a data center.</li><li>An internal benchmark showed a local model was 100x cheaper than a top frontier model: as a decades-long adopter of on-prem HPC, our data centers, hardware, and in-house staff already existed, making incremental on-prem LLM hosting negligible compared to starting from scratch.</li><li>Compare live token costs vs. quality across providers at <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Artificial Analysis</a>.</li></ul></div>
   </div>
   <pre># Polite / Wordy (~28 input tokens — filler costs money at scale)
 &quot;Hi! Could you please help me check this SAST finding, trace the callers, and let me know if it&rsquo;s a false positive? Thank you so much!!&quot;
@@ -493,8 +493,15 @@ Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [],
   <h2>Automated Penetration Testing: Harnesses in the Wild and in Code</h2>
   <div class="subtitle">Execution harnesses, sandbox verification, and guardrail tuning matter more than model mysticism.</div>
   <div class="grid-2">
-    <div class="card"><h3>ARTEX (External / Threat Actor News)</h3><ul><li>Recently surfaced in security news and advisories for autonomous reconnaissance and exploitation workflows used by threat actors.</li><li>Demonstrates how tool orchestration turns general models into persistent external scanners.</li></ul></div>
-    <div class="card"><h3>Shannon (White Box Source Access)</h3><ul><li>Assumes access to the application codebase to read routes, form exploit hypotheses, and verify findings in a sandbox.</li><li>Shows why defensive teams with source access hold an asymmetric advantage when they pair code context with execution harnesses.</li></ul></div>
+    <div class="card"><h3>Mythos &amp; Mozilla Firefox (Why the Harness Is Key)</h3><ul><li>Mozilla paired <strong>Claude Mythos</strong> with a custom testing <strong>harness</strong> against the Firefox codebase, uncovering <strong>271 vulnerabilities</strong> patched for Firefox 150.</li><li>The <strong>harness</strong> is what made it work: it let the LLM build, run, and verify each generated hypothesis in a sandbox, filtering out false positives automatically.</li></ul></div>
+    <div class="card"><h3>ARTEX &amp; Shannon (Wild vs. White-Box)</h3><ul><li><strong>ARTEX:</strong> Threat-actor tool orchestration turning general models into persistent external recon and exploitation scanners.</li><li><strong>Shannon:</strong> White-box harness using codebase access to read routes, form exploit hypotheses, and validate them in a sandbox.</li></ul></div>
+  </div>
+  <div class="card">
+    <h3>Monolith vs. Microservices Ecosystem (Curious How Others Solve This)</h3>
+    <ul>
+      <li>Most of the code I work with is <strong>microservices and frontends inside a larger ecosystem</strong> &mdash; not a discrete, self-contained monolith like Mozilla&rsquo;s Firefox.</li>
+      <li>I&rsquo;m interested in how other teams handle AI pentesting harnesses across distributed ecosystems: <strong>Do you give it access to higher environments? How do you manage auth tokens and service credentials? Do you let it call other internal APIs?</strong></li>
+    </ul>
   </div>
 </section>
 <section class="slide" data-index="22">
