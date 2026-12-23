@@ -151,31 +151,19 @@
 <header>
   <div class="brand">Using LLMs in BISO and Product Security Work</div>
   <div class="controls">
-    <span id="counter" style="color: var(--muted); margin-right: 6px;">1 / 24</span>
+    <span id="counter" style="color: var(--muted); margin-right: 6px;">1 / 25</span>
     <button onclick="toggleGrid()">All Slides (G)</button>
     <button onclick="prevSlide()">Prev</button>
     <button class="primary" onclick="nextSlide()">Next</button>
   </div>
 </header>
-<div class="progress-bar"><div id="progress" class="progress-fill" style="width: 4.17%;"></div></div>
+<div class="progress-bar"><div id="progress" class="progress-fill" style="width: 4.00%;"></div></div>
 
 <main id="stage">
 <section class="slide active" data-index="0">
-  <div style="display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;">
-    <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 12px;">
-      <div class="module-tag">Setting the Stage</div>
-      <h1>Using LLMs in BISO and Product Security Work</h1>
-      <div class="subtitle">Start with the problem you need to solve, pull raw data from tool APIs or internal dashboard exports, and use Python and LLMs to turn that data into action.</div>
-    </div>
-    <div class="card" style="flex-direction: row; align-items: center; gap: 14px; padding: 12px 14px; max-width: 340px;">
-      <img src="assets/qrcode_github.com.png" alt="QR code linking to this presentation on GitHub" style="width: 112px; height: 112px; background: #fff; padding: 4px; border-radius: 8px; flex-shrink: 0;">
-      <div style="display: flex; flex-direction: column; gap: 6px;">
-        <h3 style="font-size: 14.5px;">Slides &amp; Demos on GitHub</h3>
-        <p style="font-size: 12.5px; line-height: 1.4;">Scan for the deck, prompts &amp; code &mdash; or type <a href="https://github.com/DChandlerP/llms-in-biso-prodsec" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">github.com/DChandlerP/llms-in-biso-prodsec</a>.</p>
-        <p style="font-size: 11.5px; color: var(--muted); line-height: 1.35;"><em>(Security PSA: you really shouldn&rsquo;t trust random QR codes from strangers &mdash; especially from a security person.)</em></p>
-      </div>
-    </div>
-  </div>
+  <div class="module-tag">Setting the Stage</div>
+  <h1>Using LLMs in BISO and Product Security Work</h1>
+  <div class="subtitle">Start with the problem you need to solve, pull raw data from tool APIs or internal dashboard exports, and use Python and LLMs to turn that data into action.</div>
   <div class="grid-2">
     <div class="card"><h3>What Is a BISO?</h3><ul><li><strong>Business Information Security Officer</strong> — advises on and manages risk while balancing business and security interests.</li><li>The role varies by company depending on where teams need extra support: at some companies it leans toward compliance, audits, or partner and customer security questionnaires.</li></ul></div>
     <div class="card"><h3>My Focus: Embedded Technical Consulting</h3><ul><li>Less compliance-oriented and more hands-on AppSec, Product Security, and Cloud Security inside engineering.</li><li>Enterprise security functions exist centrally, but engineering managers want tailored, day-to-day help those teams aren&rsquo;t structured to provide.</li><li>Works without direct commit rights — succeeding by reducing friction, building trust, and showing concrete evidence.</li></ul></div>
@@ -184,6 +172,15 @@
 </section>
 <section class="slide" data-index="1">
   <div class="module-tag">Setting the Stage</div>
+  <h2>Follow Along on GitHub</h2>
+  <div class="subtitle">Scan the QR code or visit the repository for the slides, prompt playbooks, and live demo scripts.</div>
+  <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 16px 0;">
+    <img src="assets/qrcode_github.com.png" alt="QR code linking to this presentation on GitHub" style="width: 340px; height: 340px; background: #fff; padding: 14px; border-radius: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);">
+    <a href="https://github.com/DChandlerP/llms-in-biso-prodsec" target="_blank" rel="noopener noreferrer" style="color: var(--accent); font-size: 20px; font-weight: 600; text-decoration: none;">https://github.com/DChandlerP/llms-in-biso-prodsec</a>
+  </div>
+</section>
+<section class="slide" data-index="2">
+  <div class="module-tag">Setting the Stage</div>
   <h2>Housekeeping and Context</h2>
   <div class="subtitle">I&rsquo;m leaving time at the end for questions and open discussion — please hold questions until the Q&amp;A block so we can get through all the examples.</div>
   <div class="grid-2">
@@ -191,7 +188,7 @@
     <div class="card"><h3>Environment &amp; Applicability</h3><ul><li>Mentioning <strong>Java / Spring</strong> is intentional; most of our apps are containerized across cloud, hybrid-cloud, and multi-cloud environments.</li><li>Some of what I show may not apply to you depending on your scope of work, API/tool permissions, and whether you&rsquo;re allowed to run code or LLMs on your own machine.</li><li>It also depends on your domain and constraints: OT, IoT, or embedded systems, government work, whether a security clearance is required, and what regulations you&rsquo;re subject to.</li></ul></div>
   </div>
 </section>
-<section class="slide" data-index="2">
+<section class="slide" data-index="3">
   <div class="module-tag">Setting the Stage</div>
   <h2>The Core Loop: Problem First, Tools Second</h2>
   <div class="subtitle">Every workflow in this deck follows the same four step sequence and requires three basic prerequisites.</div>
@@ -203,7 +200,7 @@
   </div>
   <div class="card"><h3>Three Prerequisites to Replicate This</h3><ul><li>Organizational permission to send approved data tiers to approved LLMs.</li><li>API tokens or export access across your security scanners, Git hosting, and asset inventory.</li><li>Local code execution on your workstation (Python, CLI tools, curl).</li></ul></div>
 </section>
-<section class="slide" data-index="3">
+<section class="slide" data-index="4">
   <div class="module-tag">Governance, Mechanics and Economics</div>
   <h2>Data Classification and Hosting Boundaries</h2>
   <div class="subtitle">For anyone outside cybersecurity: know what data you&rsquo;re sharing before pasting anything into an AI tool or wiring up a script.</div>
@@ -213,7 +210,7 @@
   </div>
   <div class="card"><h3>When to Invest On-Prem</h3><p>If what I was doing was sensitive, I just wanted full control, or I was really worried about costs, in all of those scenarios I&rsquo;d be investing in the capacity to run this on-prem.</p></div>
 </section>
-<section class="slide" data-index="4">
+<section class="slide" data-index="5">
   <div class="module-tag">Governance, Mechanics and Economics</div>
   <h2>How LLMs Work: Tokens, Parameters, and Model Sizes</h2>
   <div class="subtitle">I don&rsquo;t voice opinions on which model is &ldquo;best&rdquo; &mdash; the best models change over time, and models within the same tier are largely fungible for daily security work.</div>
@@ -222,7 +219,7 @@
     <div class="card"><h3>Frontier Reasoning Models</h3><ul><li><strong>Example &mdash; Google Gemini 4 Neon:</strong> Parameter count is undisclosed (proprietary frontier scale, far too large for a laptop), with a <strong>1M-token (1,048,576)</strong> unified context window (vs. 32K&ndash;128K on Antares) &mdash; enough to hold multi-file repos, configs, and specs at once.</li><li>Strong at recognizing web frameworks, knowing what the framework handles by default, and tracing config/security code to verify whether that default is still enabled.</li><li><strong>Platform-agnostic mindset:</strong> Some people really like a specific platform (e.g., Codex), and that&rsquo;s fine &mdash; I use whatever my company provides and find ways to make it work. You can&rsquo;t expect an employer to offer every tool, and most products eventually have a comparable competitor.</li></ul></div>
   </div>
 </section>
-<section class="slide" data-index="5">
+<section class="slide" data-index="6">
   <div class="module-tag">Governance, Mechanics and Economics</div>
   <h2>Token ROI and CapEx vs. OpEx</h2>
   <div class="subtitle">Tokens are subword chunks billed separately on input and output; on-prem economics depend heavily on the infrastructure and expertise you already have.</div>
@@ -236,7 +233,7 @@
 # Direct / &quot;Caveman&quot; (~12 input tokens — same task, less than half the tokens)
 &quot;Triage SAST finding. Trace callers. Return JSON: {is_false_positive, reason}.&quot;</pre>
 </section>
-<section class="slide" data-index="6">
+<section class="slide" data-index="7">
   <div class="module-tag">Prompting and Architecture Reviews</div>
   <h2>Prompt Engineering and Telemetry Sanitization</h2>
   <div class="subtitle">While system prompts set outer guardrails, the user prompt steers the model using Context, Perspective, and Output Shape.</div>
@@ -250,7 +247,7 @@
   &quot;output_shape&quot;: { &quot;risk_score&quot;: &quot;0-100&quot;, &quot;is_false_positive&quot;: &quot;boolean&quot;, &quot;rationale&quot;: &quot;string&quot; }
 }</pre>
 </section>
-<section class="slide" data-index="7">
+<section class="slide" data-index="8">
   <div class="module-tag">Prompting and Architecture Reviews</div>
   <h2>Applying the Prompt Framework: Comparing Architecture Designs</h2>
   <div class="subtitle">When a team proposes two architectures, use an LLM to turn your initial security instinct into a thorough comparative analysis.</div>
@@ -260,7 +257,7 @@
   </div>
   <table><thead><tr><th>Threat Dimension</th><th>Option A (Direct Client Token)</th><th>Option B (BFF Proxy Pattern)</th></tr></thead><tbody><tr><td>Token Exposure</td><td>High: Bearer token stored in browser storage</td><td>Low: HttpOnly SameSite cookie managed server side</td></tr><tr><td>Blast Radius</td><td>Compromised script accesses backend APIs directly</td><td>Scoped session limits downstream API access</td></tr></tbody></table>
 </section>
-<section class="slide" data-index="8">
+<section class="slide" data-index="9">
   <div class="module-tag">Recon and Data Stitching</div>
   <h2>Getting Ahead of Central Vulnerability Management</h2>
   <div class="subtitle">Map what languages, frameworks, and base images your teams actually run before central spreadsheets arrive.</div>
@@ -278,7 +275,7 @@ Output:       Clean CSV + Markdown table (catches e.g. openjdk:8-jdk-alpine &amp
 # Quick 1-liner: gh repo list spring-projects --limit 8 --json name,primaryLanguage,pushedAt,repositoryTopics</pre>
   <div class="card"><h3>Minutes, Not Days (PHP4Shell) &amp; Live Demo Backup</h3><p>I heard at a meetup about a team spending 5 days hunting down PHP during PHP4Shell. With an LLM-generated <code>gh</code> search plus container-scanner verification, it takes minutes, not hours or days (not everyone has that luxury). &bull; <strong>Try it / Backup:</strong> <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/gh-cli/01-repo-inventory-prompt.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Prompt</a> | <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/gh-cli/01-repo-inventory.py" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Script</a> | <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/gh-cli/output/01-repo-inventory-output.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Captured Output</a></p></div>
 </section>
-<section class="slide" data-index="9">
+<section class="slide" data-index="10">
   <div class="module-tag">Recon and Data Stitching</div>
   <h2>Mapping Asset IDs to Product Lines and Product Groups</h2>
   <div class="subtitle">Connecting raw scanner JSON to organizational ownership turns isolated findings into monthly risk conversations.</div>
@@ -288,7 +285,7 @@ Output:       Clean CSV + Markdown table (catches e.g. openjdk:8-jdk-alpine &amp
   </div>
   <div class="card"><h3>A Caveat on Portfolio Risk</h3><p>Not all applications in my portfolio carry the same risk. A large share of the apps I work with simply tell customers about our services, products, pricing, and where to find our partners &mdash; essentially advertising. Some of our work is more sensitive (I&rsquo;ll leave it at that), and all of this is very different from sectors like defense where a security breach could potentially cost lives.</p></div>
 </section>
-<section class="slide" data-index="10">
+<section class="slide" data-index="11">
   <div class="module-tag">Recon and Data Stitching</div>
   <h2>Using API Specs and Postman Collections</h2>
   <div class="subtitle">Use existing API specs and doc examples to generate data pull scripts, and choose direct APIs over MCP when scale demands it.</div>
@@ -306,7 +303,7 @@ Output:       Clean CSV + Markdown table (catches e.g. openjdk:8-jdk-alpine &amp
     </ul>
   </div>
 </section>
-<section class="slide" data-index="11">
+<section class="slide" data-index="12">
   <div class="module-tag">Signal to Noise and Triage</div>
   <h2>SAST Triage: Spotting Non-Production Files by Name &amp; Path</h2>
   <div class="subtitle">Before opening tickets on a SAST export, split camelCase/snake_case file paths and lemmatize tokens &mdash; non-production noise jumps off the screen.</div>
@@ -357,7 +354,7 @@ Output:       Clean CSV + Markdown table (catches e.g. openjdk:8-jdk-alpine &amp
 python3 examples/sast-triage/filename_wordcloud.py --csv sast-export.csv --nonprod-only --top 20 --png wordcloud.png
 # Cross-reference remaining live repos against deployment pipelines, API catalogs &amp; commit velocity before opening tickets.</pre>
 </section>
-<section class="slide" data-index="12">
+<section class="slide" data-index="13">
   <div class="module-tag">Signal to Noise and Triage</div>
   <h2>Cheap Local NLP and NER Before Calling an LLM</h2>
   <div class="subtitle">Use deterministic Natural Language Processing locally to strip noise and spot patterns before spending a single LLM token.</div>
@@ -366,7 +363,7 @@ python3 examples/sast-triage/filename_wordcloud.py --csv sast-export.csv --nonpr
     <div class="card"><h3>Lemmatizing SAST File Paths</h3><ul><li>I exported SAST findings and ran spaCy lemmatization on file paths and filenames to build a word cloud (an ordered word frequency list works just as well).</li><li>That revealed we were scanning test folders, CI pipelines, training data and weights for custom internal LLMs, and older archived code stored alongside current code.</li><li>I used an LLM to write the automation script that excluded those paths in the SAST tool, letting code do the heavy lifting faster and cheaper.</li></ul></div>
   </div>
 </section>
-<section class="slide" data-index="13">
+<section class="slide" data-index="14">
   <div class="module-tag">Signal to Noise and Triage</div>
   <h2>SAST Deep Dive: Multi-Partite Markdown Triage</h2>
   <div class="subtitle">Take an export from your SAST tool (Policy, Severity, Risk Score, File Name, Line, Repo) and assemble a general markdown prompt plus category-specific sub-markdowns.</div>
@@ -378,7 +375,7 @@ python3 examples/sast-triage/filename_wordcloud.py --csv sast-export.csv --nonpr
 python3 examples/sast-triage/build_prompt.py --validate-csv sast-export.csv
 python3 examples/sast-triage/build_prompt.py --csv sast-export.csv --row 1 --code-file Service.java</pre>
 </section>
-<section class="slide" data-index="14">
+<section class="slide" data-index="15">
   <div class="module-tag">Signal to Noise and Triage</div>
   <h2>SAST Policy Subprompts: Pseudorandom &amp; Hashing Examples</h2>
   <div class="subtitle">Policy-specific subprompts tell the LLM exactly what distinguishes a real vulnerability from benign engineering code.</div>
@@ -401,7 +398,7 @@ Explain what the hash protects.</pre>
     </div>
   </div>
 </section>
-<section class="slide" data-index="15">
+<section class="slide" data-index="16">
   <div class="module-tag">Signal to Noise and Triage</div>
   <h2>SAST Sub-Markdowns: Logging &amp; Input Sanitization</h2>
   <div class="subtitle">Each sub-markdown encodes the exact questions an AppSec engineer asks when triaging that vulnerability category.</div>
@@ -422,7 +419,7 @@ Explain what the hash protects.</pre>
     </div>
   </div>
 </section>
-<section class="slide" data-index="16">
+<section class="slide" data-index="17">
   <div class="module-tag">Signal to Noise and Triage</div>
   <h2>SCA Triage: CVSS vs. EPSS API Enrichment</h2>
   <div class="subtitle"><strong>SCA (Software Composition Analysis)</strong> scans your open-source dependencies and third-party libraries for known vulnerabilities (CVEs). Base CVSS severity measures theoretical impact, while EPSS predicts real-world exploitation probability.</div>
@@ -436,7 +433,7 @@ epss = requests.get(f&quot;https://api.first.org/data/v1/epss?cve={cve}&quot;).j
 print(f&quot;{cve} -&gt; EPSS: {float(epss[&#x27;epss&#x27;])*100:.2f}%, Percentile: {float(epss[&#x27;percentile&#x27;])*100:.1f}%&quot;)</pre>
   <div class="card"><h3>Commercial Threat Intel APIs &amp; CLIs</h3><ul><li>Paid threat-intel feeds add context free feeds lack: active in-the-wild exploitation flags, linked threat actors and malware families, TTPs, workarounds, and a direct link to the full write-up in the platform&rsquo;s UI.</li><li>Many of these tools ship a CLI, so you don&rsquo;t have to build API wrappers from scratch &mdash; have your code call the CLI to pull JSON + UI article links, with an LLM guiding what to extract and how to present it.</li></ul></div>
 </section>
-<section class="slide" data-index="17">
+<section class="slide" data-index="18">
   <div class="module-tag">Signal to Noise and Triage</div>
   <h2>Scanning Org Repos for Non Default Configurations</h2>
   <div class="subtitle">Prove whether your applications actually enable the vulnerable feature required by a high profile CVE.</div>
@@ -461,7 +458,7 @@ Include:      GitHub topics, last push date, latest GitHub Actions run, path tie
     </ul>
   </div>
 </section>
-<section class="slide" data-index="18">
+<section class="slide" data-index="19">
   <div class="module-tag">Spring Actuator Recipes</div>
   <h2>BISO Recipes: Unauthenticated APIs and Actuator /health Leaks</h2>
   <div class="subtitle">A single property change in Spring Boot turns a safe UP/DOWN status check into an internal infrastructure disclosure.</div>
@@ -476,7 +473,7 @@ management.endpoint.health.show-details=always
 {&quot;status&quot;:&quot;UP&quot;}
 {&quot;status&quot;:&quot;UP&quot;,&quot;components&quot;:{&quot;db&quot;:{&quot;details&quot;:{&quot;database&quot;:&quot;PostgreSQL 15.4&quot;,&quot;hello&quot;:1}},&quot;diskSpace&quot;:{&quot;details&quot;:{&quot;path&quot;:&quot;/var/app&quot;}}}}</pre>
 </section>
-<section class="slide" data-index="19">
+<section class="slide" data-index="20">
   <div class="module-tag">Spring Actuator Recipes</div>
   <h2>Spring Boot Actuator Deep Dive: /heapdump and /env in Production</h2>
   <div class="subtitle">Diagnostic endpoints built for local troubleshooting become full credential compromises when exposed in production.</div>
@@ -491,7 +488,7 @@ management:
       exposure:
         include: health,info,env,heapdump</pre>
 </section>
-<section class="slide" data-index="20">
+<section class="slide" data-index="21">
   <div class="module-tag">Spring Actuator Recipes</div>
   <h2>Prompting for Actuator Exposure: Best Practices in Action</h2>
   <div class="subtitle">Apply Context, Perspective, negative constraints, and strict Output Shape so the LLM checks both config files and Spring Security rules without false positives.</div>
@@ -507,7 +504,7 @@ Task:
 3. Ignore application-local.*, application-dev.*, test fixtures, and commented lines.
 Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [], &quot;auth_bypass&quot;: bool, &quot;evidence&quot;: &quot;file:line&quot;, &quot;fix&quot;: &quot;...&quot;}</pre>
 </section>
-<section class="slide" data-index="21">
+<section class="slide" data-index="22">
   <div class="module-tag">The Frontier and Discussion</div>
   <h2>Automated Penetration Testing: Harnesses in the Wild and in Code</h2>
   <div class="subtitle">Execution harnesses, sandbox verification, and guardrail tuning matter more than model mysticism.</div>
@@ -523,7 +520,7 @@ Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [],
     </ul>
   </div>
 </section>
-<section class="slide" data-index="22">
+<section class="slide" data-index="23">
   <div class="module-tag">The Frontier and Discussion</div>
   <h2>Driving Remediation Through Visual Storytelling</h2>
   <div class="subtitle">Raw JSON and spreadsheets do not change engineering priorities; tailored product group visuals do.</div>
@@ -532,7 +529,7 @@ Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [],
     <div class="card"><h3>Closing the Loop</h3><ul><li>Bring those visuals to monthly risk check ins, track burn down over time, and automate repeat checks so teams see measurable progress.</li></ul></div>
   </div>
 </section>
-<section class="slide" data-index="23">
+<section class="slide" data-index="24">
   <div class="module-tag">The Frontier and Discussion</div>
   <h2>Open Discussion and Q&amp;A</h2>
   <div class="subtitle">How are your teams using local or internal models in security engineering today?</div>
@@ -545,34 +542,35 @@ Output JSON only: {&quot;is_prod_exposed&quot;: bool, &quot;endpoints&quot;: [],
 
 <div id="grid-modal">
   <div class="modal-header">
-    <h2>All 24 Slides</h2>
+    <h2>All 25 Slides</h2>
     <button onclick="toggleGrid()">Close (Esc)</button>
   </div>
   <div id="thumb-grid" class="thumb-grid">
 <div class="thumb active" data-thumb="0" onclick="goToSlide(0)"><div class="thumb-num">Slide 1</div><div class="thumb-title">Using LLMs in BISO and Product Security Work</div></div>
-<div class="thumb" data-thumb="1" onclick="goToSlide(1)"><div class="thumb-num">Slide 2</div><div class="thumb-title">Housekeeping and Context</div></div>
-<div class="thumb" data-thumb="2" onclick="goToSlide(2)"><div class="thumb-num">Slide 3</div><div class="thumb-title">The Core Loop: Problem First, Tools Second</div></div>
-<div class="thumb" data-thumb="3" onclick="goToSlide(3)"><div class="thumb-num">Slide 4</div><div class="thumb-title">Data Classification and Hosting Boundaries</div></div>
-<div class="thumb" data-thumb="4" onclick="goToSlide(4)"><div class="thumb-num">Slide 5</div><div class="thumb-title">How LLMs Work: Tokens, Parameters, and Model Sizes</div></div>
-<div class="thumb" data-thumb="5" onclick="goToSlide(5)"><div class="thumb-num">Slide 6</div><div class="thumb-title">Token ROI and CapEx vs. OpEx</div></div>
-<div class="thumb" data-thumb="6" onclick="goToSlide(6)"><div class="thumb-num">Slide 7</div><div class="thumb-title">Prompt Engineering and Telemetry Sanitization</div></div>
-<div class="thumb" data-thumb="7" onclick="goToSlide(7)"><div class="thumb-num">Slide 8</div><div class="thumb-title">Applying the Prompt Framework: Comparing Architecture Designs</div></div>
-<div class="thumb" data-thumb="8" onclick="goToSlide(8)"><div class="thumb-num">Slide 9</div><div class="thumb-title">Getting Ahead of Central Vulnerability Management</div></div>
-<div class="thumb" data-thumb="9" onclick="goToSlide(9)"><div class="thumb-num">Slide 10</div><div class="thumb-title">Mapping Asset IDs to Product Lines and Product Groups</div></div>
-<div class="thumb" data-thumb="10" onclick="goToSlide(10)"><div class="thumb-num">Slide 11</div><div class="thumb-title">Using API Specs and Postman Collections</div></div>
-<div class="thumb" data-thumb="11" onclick="goToSlide(11)"><div class="thumb-num">Slide 12</div><div class="thumb-title">SAST Triage: Spotting Non-Production Files by Name &amp; Path</div></div>
-<div class="thumb" data-thumb="12" onclick="goToSlide(12)"><div class="thumb-num">Slide 13</div><div class="thumb-title">Cheap Local NLP and NER Before Calling an LLM</div></div>
-<div class="thumb" data-thumb="13" onclick="goToSlide(13)"><div class="thumb-num">Slide 14</div><div class="thumb-title">SAST Deep Dive: Multi-Partite Markdown Triage</div></div>
-<div class="thumb" data-thumb="14" onclick="goToSlide(14)"><div class="thumb-num">Slide 15</div><div class="thumb-title">SAST Policy Subprompts: Pseudorandom &amp; Hashing Examples</div></div>
-<div class="thumb" data-thumb="15" onclick="goToSlide(15)"><div class="thumb-num">Slide 16</div><div class="thumb-title">SAST Sub-Markdowns: Logging &amp; Input Sanitization</div></div>
-<div class="thumb" data-thumb="16" onclick="goToSlide(16)"><div class="thumb-num">Slide 17</div><div class="thumb-title">SCA Triage: CVSS vs. EPSS API Enrichment</div></div>
-<div class="thumb" data-thumb="17" onclick="goToSlide(17)"><div class="thumb-num">Slide 18</div><div class="thumb-title">Scanning Org Repos for Non Default Configurations</div></div>
-<div class="thumb" data-thumb="18" onclick="goToSlide(18)"><div class="thumb-num">Slide 19</div><div class="thumb-title">BISO Recipes: Unauthenticated APIs and Actuator /health Leaks</div></div>
-<div class="thumb" data-thumb="19" onclick="goToSlide(19)"><div class="thumb-num">Slide 20</div><div class="thumb-title">Spring Boot Actuator Deep Dive: /heapdump and /env in Production</div></div>
-<div class="thumb" data-thumb="20" onclick="goToSlide(20)"><div class="thumb-num">Slide 21</div><div class="thumb-title">Prompting for Actuator Exposure: Best Practices in Action</div></div>
-<div class="thumb" data-thumb="21" onclick="goToSlide(21)"><div class="thumb-num">Slide 22</div><div class="thumb-title">Automated Penetration Testing: Harnesses in the Wild and in Code</div></div>
-<div class="thumb" data-thumb="22" onclick="goToSlide(22)"><div class="thumb-num">Slide 23</div><div class="thumb-title">Driving Remediation Through Visual Storytelling</div></div>
-<div class="thumb" data-thumb="23" onclick="goToSlide(23)"><div class="thumb-num">Slide 24</div><div class="thumb-title">Open Discussion and Q&amp;A</div></div>
+<div class="thumb" data-thumb="1" onclick="goToSlide(1)"><div class="thumb-num">Slide 2</div><div class="thumb-title">Follow Along on GitHub</div></div>
+<div class="thumb" data-thumb="2" onclick="goToSlide(2)"><div class="thumb-num">Slide 3</div><div class="thumb-title">Housekeeping and Context</div></div>
+<div class="thumb" data-thumb="3" onclick="goToSlide(3)"><div class="thumb-num">Slide 4</div><div class="thumb-title">The Core Loop: Problem First, Tools Second</div></div>
+<div class="thumb" data-thumb="4" onclick="goToSlide(4)"><div class="thumb-num">Slide 5</div><div class="thumb-title">Data Classification and Hosting Boundaries</div></div>
+<div class="thumb" data-thumb="5" onclick="goToSlide(5)"><div class="thumb-num">Slide 6</div><div class="thumb-title">How LLMs Work: Tokens, Parameters, and Model Sizes</div></div>
+<div class="thumb" data-thumb="6" onclick="goToSlide(6)"><div class="thumb-num">Slide 7</div><div class="thumb-title">Token ROI and CapEx vs. OpEx</div></div>
+<div class="thumb" data-thumb="7" onclick="goToSlide(7)"><div class="thumb-num">Slide 8</div><div class="thumb-title">Prompt Engineering and Telemetry Sanitization</div></div>
+<div class="thumb" data-thumb="8" onclick="goToSlide(8)"><div class="thumb-num">Slide 9</div><div class="thumb-title">Applying the Prompt Framework: Comparing Architecture Designs</div></div>
+<div class="thumb" data-thumb="9" onclick="goToSlide(9)"><div class="thumb-num">Slide 10</div><div class="thumb-title">Getting Ahead of Central Vulnerability Management</div></div>
+<div class="thumb" data-thumb="10" onclick="goToSlide(10)"><div class="thumb-num">Slide 11</div><div class="thumb-title">Mapping Asset IDs to Product Lines and Product Groups</div></div>
+<div class="thumb" data-thumb="11" onclick="goToSlide(11)"><div class="thumb-num">Slide 12</div><div class="thumb-title">Using API Specs and Postman Collections</div></div>
+<div class="thumb" data-thumb="12" onclick="goToSlide(12)"><div class="thumb-num">Slide 13</div><div class="thumb-title">SAST Triage: Spotting Non-Production Files by Name &amp; Path</div></div>
+<div class="thumb" data-thumb="13" onclick="goToSlide(13)"><div class="thumb-num">Slide 14</div><div class="thumb-title">Cheap Local NLP and NER Before Calling an LLM</div></div>
+<div class="thumb" data-thumb="14" onclick="goToSlide(14)"><div class="thumb-num">Slide 15</div><div class="thumb-title">SAST Deep Dive: Multi-Partite Markdown Triage</div></div>
+<div class="thumb" data-thumb="15" onclick="goToSlide(15)"><div class="thumb-num">Slide 16</div><div class="thumb-title">SAST Policy Subprompts: Pseudorandom &amp; Hashing Examples</div></div>
+<div class="thumb" data-thumb="16" onclick="goToSlide(16)"><div class="thumb-num">Slide 17</div><div class="thumb-title">SAST Sub-Markdowns: Logging &amp; Input Sanitization</div></div>
+<div class="thumb" data-thumb="17" onclick="goToSlide(17)"><div class="thumb-num">Slide 18</div><div class="thumb-title">SCA Triage: CVSS vs. EPSS API Enrichment</div></div>
+<div class="thumb" data-thumb="18" onclick="goToSlide(18)"><div class="thumb-num">Slide 19</div><div class="thumb-title">Scanning Org Repos for Non Default Configurations</div></div>
+<div class="thumb" data-thumb="19" onclick="goToSlide(19)"><div class="thumb-num">Slide 20</div><div class="thumb-title">BISO Recipes: Unauthenticated APIs and Actuator /health Leaks</div></div>
+<div class="thumb" data-thumb="20" onclick="goToSlide(20)"><div class="thumb-num">Slide 21</div><div class="thumb-title">Spring Boot Actuator Deep Dive: /heapdump and /env in Production</div></div>
+<div class="thumb" data-thumb="21" onclick="goToSlide(21)"><div class="thumb-num">Slide 22</div><div class="thumb-title">Prompting for Actuator Exposure: Best Practices in Action</div></div>
+<div class="thumb" data-thumb="22" onclick="goToSlide(22)"><div class="thumb-num">Slide 23</div><div class="thumb-title">Automated Penetration Testing: Harnesses in the Wild and in Code</div></div>
+<div class="thumb" data-thumb="23" onclick="goToSlide(23)"><div class="thumb-num">Slide 24</div><div class="thumb-title">Driving Remediation Through Visual Storytelling</div></div>
+<div class="thumb" data-thumb="24" onclick="goToSlide(24)"><div class="thumb-num">Slide 25</div><div class="thumb-title">Open Discussion and Q&amp;A</div></div>
   </div>
 </div>
 
