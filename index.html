@@ -256,12 +256,15 @@
     <div class="card"><h3>Top Down Repo Discovery</h3><ul><li>Don&rsquo;t memorize GitHub CLI (<code>gh</code>) syntax &mdash; tell the LLM your GitHub org (or a repo list CSV) and have it generate the <code>gh</code> script to inventory languages and Dockerfile <code>FROM</code> base images.</li><li>Ask it to pull live repo signals (topics, last commit date, recent GitHub Actions deployments) so you know what&rsquo;s actually active.</li></ul></div>
     <div class="card"><h3>Working Backwards from CVEs</h3><ul><li>Look at the CVEs already surfacing in your container scanners and codebase findings.</li><li>Work backwards from those findings to see which libraries, frameworks, and languages your company relies on so you know what to track for threat intel.</li></ul></div>
   </div>
-  <pre># What I actually tell the LLM (it generates the gh CLI script for me):
-Data source:  Repos in GitHub org &quot;my-org&quot; (or listed in ./asset-inventory.csv).
+  <pre># What I tell the LLM (it writes the gh CLI script) — Live Demo on spring-projects &amp; OWASP:
+Data source:  ./portfolio-repos.csv (or GitHub org &quot;spring-projects&quot;).
 Look for:     Use gh CLI to pull primary languages and Dockerfile FROM base images.
-Include:      GitHub topics, last commit date, archived status, and recent GitHub Actions deployment runs.
-Output:       A clean CSV joined to Product Groups so I can spot EOL runtimes and active vs. inactive repos.</pre>
-  <div class="card"><h3>Minutes, Not Days (The PHP4Shell Example)</h3><p>I heard at a meetup about a team spending 5 days hunting down where PHP was running during PHP4Shell. Because of our scope and tech stack, an LLM-generated <code>gh</code> codebase search &mdash; plus a check in our container scanning tools to be extra thorough &mdash; takes minutes, not hours or days. I realize not everyone has that luxury.</p></div>
+Include:      GitHub topics, last commit date, archived status, and recent GitHub Actions runs.
+Output:       Clean CSV + Markdown table (catches e.g. openjdk:8-jdk-alpine &amp; ruby:2.6.5 in seconds).
+
+# Live command:  python3 examples/gh-cli/01-repo-inventory.py
+# Quick 1-liner: gh repo list spring-projects --limit 8 --json name,primaryLanguage,pushedAt,repositoryTopics</pre>
+  <div class="card"><h3>Minutes, Not Days (PHP4Shell) &amp; Live Demo Backup</h3><p>I heard at a meetup about a team spending 5 days hunting down PHP during PHP4Shell. With an LLM-generated <code>gh</code> search plus container-scanner verification, it takes minutes, not hours or days (not everyone has that luxury). &bull; <strong>Try it / Backup:</strong> <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/gh-cli/01-repo-inventory-prompt.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Prompt</a> | <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/gh-cli/01-repo-inventory.py" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Script</a> | <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/gh-cli/output/01-repo-inventory-output.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Captured Output</a></p></div>
 </section>
 <section class="slide" data-index="9">
   <div class="module-tag">Recon and Data Stitching</div>
@@ -429,17 +432,20 @@ print(f&quot;{cve} -&gt; EPSS: {float(epss[&#x27;epss&#x27;])*100:.2f}%, Percent
     <div class="card"><h3>Targeted Code Search (e.g., Tomcat CVE-2025-24813)</h3><ul><li>Critical Tomcat RCE (CVE-2025-24813) requires non-default write access: <code>DefaultServlet</code> set to <code>readonly=false</code> in <code>web.xml</code> plus file-based session persistence.</li><li>Instead of memorizing <code>gh</code> CLI flags, hand the LLM your repo list (or GitHub org) + CVE write-ups and have it generate the search and enrichment script.</li></ul></div>
     <div class="card"><h3>Closing Fire Drills with Evidence</h3><ul><li>Instead of forcing emergency patches across hundreds of unaffected services, present a CSV of the exact active repos where the non-default setting is enabled.</li><li>Include repo health signals (topics, last commit, GitHub Actions deployments) and filter out commented XML blocks, defaults (<code>readonly=true</code>), and test fixtures.</li></ul></div>
   </div>
-  <pre># What I actually tell the LLM (instead of hand-writing gh CLI commands):
-Data source:  Repos listed in ./portfolio-repos.csv (or GitHub org &quot;my-org&quot;) + attached CVE blog excerpts.
-Look for:     Use gh CLI to search for Tomcat readonly=false (web.xml / embedded config), NGINX &quot;mp4;&quot;, or Spring csrf().disable().
-Include:      GitHub topics, last commit date, recent GitHub Actions deployments, and matching snippet.
-Output:       A CSV of active, deployed repos (excluding comments &amp; tests) mapped to Product Group owners.</pre>
+  <pre># What I tell the LLM (instead of memorizing gh flags) — Live Demo on apache, OWASP &amp; spring-projects:
+Data source:  Public orgs (apache, OWASP, spring-projects) or ./portfolio-repos.csv + CVE write-ups.
+Look for:     Tomcat readonly in web.xml, Spring csrf().disable(), or Actuator show-details.
+Include:      GitHub topics, last push date, latest GitHub Actions run, path tier &amp; code snippet.
+
+# Live commands:  gh search code --owner apache &quot;readonly&quot; --filename web.xml --limit 6
+#                 gh search code --owner OWASP &quot;csrf().disable()&quot;
+#                 python3 examples/gh-cli/02-cve-config-scan.py</pre>
   <div class="card">
-    <h3>What Thoughts Go Into the Prompt</h3>
+    <h3>What Thoughts Go Into the Prompt &amp; Live Demo Backup</h3>
     <ul>
-      <li><strong>Attach blog posts &amp; advisory examples:</strong> Paste key excerpts from CVE write-ups (e.g., showing Tomcat&rsquo;s <code>readonly=false</code> and <code>FileStore</code> conditions) so the LLM reasons from real exploit mechanics, not guesswork.</li>
-      <li><strong>Ask it to think logically about what to search:</strong> Have the LLM enumerate every way that setting appears (<code>web.xml</code>, embedded Tomcat config, <code>context.xml</code>) and generate the <code>gh search code</code> queries.</li>
-      <li><strong>Filter noise &amp; tie to Product Groups:</strong> Feed <code>gh</code> results back to strip comments/tests, join remaining repos to Asset IDs and Product Group owners, and output a clean remediation list for leadership.</li>
+      <li><strong>Attach blog posts &amp; advisory examples:</strong> Paste key excerpts from CVE write-ups (e.g., Tomcat&rsquo;s <code>readonly=false</code> and <code>FileStore</code> conditions) so the LLM reasons from real exploit mechanics, not guesswork.</li>
+      <li><strong>Ask it to think logically &amp; filter noise:</strong> Real hits on <code>apache</code> include XML comments and <code>&lt;role-name&gt;hop-readonly&lt;/role-name&gt;</code>; <code>OWASP/crAPI</code> pairs <code>csrf().disable()</code> with <code>STATELESS</code>; stale samples show old push dates and no Actions runs.</li>
+      <li><strong>Public Demo Files:</strong> <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/gh-cli/02-cve-config-scan-prompt.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Example Prompt</a> | <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/gh-cli/02-cve-config-scan.py" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Runnable Script</a> | <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/gh-cli/output/02-cve-config-scan-output.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Captured Backup Output</a> | <a href="https://github.com/DChandlerP/llms-in-biso-prodsec/blob/main/examples/gh-cli/README.md" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Runbook</a></li>
     </ul>
   </div>
 </section>

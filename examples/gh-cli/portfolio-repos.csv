@@ -1,0 +1,9 @@
+asset_id,product_group,product_line,repo
+APP-1001,Core Platform,Java Frameworks,spring-projects/spring-boot
+APP-1002,Core Platform,Identity & Auth,spring-projects/spring-security
+APP-1003,Core Platform,Container Enablement,spring-guides/gs-spring-boot-docker
+APP-1004,Core Platform,Container Enablement,spring-guides/gs-spring-boot-kubernetes
+APP-2001,AppSec Labs,API Security,OWASP/crAPI
+APP-2002,AppSec Labs,Threat Modeling,OWASP/threat-dragon
+APP-2003,AppSec Labs,Recon & Scanning,OWASP/Nettacker
+APP-2004,Legacy Training,Web Apps,OWASP/railsgoat
